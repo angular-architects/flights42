@@ -1,7 +1,6 @@
 import { type Interrupt } from '@ag-ui/core';
 import { Component, computed, input, signal } from '@angular/core';
 import {
-  CopilotActivity,
   CopilotKitStyles,
   type InterruptController,
   type Message,
@@ -11,7 +10,6 @@ import { MarkdownComponent } from 'ngx-markdown';
 
 const SKIPPED_TOOLS = ['render_a2ui'];
 
-type ActivityMessage = Extract<Message, { role: 'activity' }>;
 type AssistantMessage = Extract<Message, { role: 'assistant' }>;
 
 interface ChatToolCallView {
@@ -50,18 +48,12 @@ interface ChatMessageView {
   variant: 'user' | 'assistant';
   avatar: string;
   text: string;
-  activity: ActivityMessage | null;
   toolCalls: ChatToolCallView[];
 }
 
 @Component({
   selector: 'app-chat-messages',
-  imports: [
-    RenderToolCalls,
-    CopilotActivity,
-    CopilotKitStyles,
-    MarkdownComponent,
-  ],
+  imports: [RenderToolCalls, CopilotKitStyles, MarkdownComponent],
   templateUrl: './chat-messages.html',
   styleUrls: ['./chat-messages.css'],
 })
@@ -105,7 +97,6 @@ function toMessageViews(messages: Message[]): ChatMessageView[] {
       message.role === 'assistant' || message.role === 'user'
         ? ((message.content as string) ?? '')
         : '',
-    activity: message.role === 'activity' ? message : null,
     toolCalls: toToolCallViews(message),
   }));
 }
