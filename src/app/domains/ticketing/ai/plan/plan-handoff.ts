@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { CopilotKit } from '@copilotkit/angular';
 
+import { AgentModeService } from '../../../shared/util-common/agent-mode-service';
 import { sendDeveloperMessage } from '../../../shared/util-copilotkit/agent-store-helper';
 import { TicketingChatService } from '../ticketing-chat-service';
 import { Plan, PlanStep } from './plan-model';
@@ -8,10 +9,11 @@ import { Plan, PlanStep } from './plan-model';
 @Injectable({ providedIn: 'root' })
 export class PlanHandoff {
   private readonly copilotKit = inject(CopilotKit);
+  private readonly agentMode = inject(AgentModeService);
   private readonly ticketingChat = inject(TicketingChatService);
 
   async execute(plan: Plan): Promise<void> {
-    this.ticketingChat.setMode('execution');
+    this.agentMode.setMode('execution');
     const message = buildExecutionMessage(plan.steps);
     await sendDeveloperMessage(
       this.copilotKit,
