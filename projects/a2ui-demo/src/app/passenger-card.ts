@@ -1,7 +1,9 @@
+import { BasicCatalog } from '@a2ui/angular';
 import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0';
 
-import { customCatalog } from './custom-catalog/custom-catalog';
 import type { Passenger } from './custom-catalog/miles-progress-api';
+
+const basicCatalogId = new BasicCatalog().id;
 
 export function createSurfaceMessages(
   surfaceId: string,
@@ -12,7 +14,7 @@ export function createSurfaceMessages(
       version: '1.0',
       createSurface: {
         surfaceId,
-        catalogId: customCatalog.id,
+        catalogId: basicCatalogId,
       },
     },
     {
@@ -75,26 +77,14 @@ export function createSurfaceMessages(
           {
             id: 'passenger_id_value',
             component: 'Text',
-            text: {
-              '@call': 'formatId',
-              args: {
-                value: { '@path': '/passenger/id' },
-              },
-            },
+            text: { '@path': '/passenger/id' },
             variant: 'body',
           },
-          {
-            id: 'passenger_first_name_label',
-            component: 'Text',
-            text: 'First name: ',
-            variant: 'body',
-          },
-          {
-            id: 'passenger_first_name_value',
-            component: 'Text',
-            text: { '@path': '/passenger/firstName' },
-            variant: 'body',
-          },
+          // TODO: Add label for firstName
+          { id: 'passenger_first_name_label', component: 'Text', text: '' },
+
+          // TODO: Add value for firstName
+          { id: 'passenger_first_name_value', component: 'Text', text: '' },
           {
             id: 'passenger_last_name_label',
             component: 'Text',
@@ -116,39 +106,22 @@ export function createSurfaceMessages(
           {
             id: 'passenger_bonus_miles_value',
             component: 'Text',
-            text: {
-              '@call': 'formatNumber',
-              args: {
-                value: { '@path': '/passenger/bonusMiles' },
-                decimals: 0,
-              },
-            },
+            // TODO: Format bonus miles using a comma as thousands separator
+            //       Example: 1,200 for 1200
+            text: { '@path': '/passenger/bonusMiles' },
             variant: 'body',
           },
-          {
-            id: 'increase_button',
-            component: 'Button',
-            child: 'increase_button_label',
-            action: {
-              event: {
-                name: 'increaseMiles',
-                context: {
-                  passenger: { '@path': '/passenger' },
-                },
-              },
-            },
-          },
-          {
-            id: 'increase_button_label',
-            component: 'Text',
-            text: 'Increase Miles',
-            variant: 'body',
-          },
-          {
-            id: 'miles_progress',
-            component: 'MilesProgress',
-            passenger: { '@path': '/passenger' },
-          },
+
+          // TODO: Add button with label "Increase Miles"
+          //       Replace the following text component by a button
+          //       Trigger an action increaseMiles providing a context with
+          //       the passenger
+          { id: 'increase_button', component: 'Text', text: '' },
+
+          // TODO: Use Custom MilesProgress component
+          //       Replace the following Text component by a MilesProgress
+          // HINT: Switch to custom catalog in app.config.ts first
+          { id: 'miles_progress', component: 'Text', text: '' },
         ],
       },
     },
