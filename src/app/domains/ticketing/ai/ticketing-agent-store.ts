@@ -1,13 +1,12 @@
 import { inject } from '@angular/core';
 import { injectAgentStore } from '@copilotkit/angular';
-import { USE_ACTION_CARDS, USE_MCP } from '@flights42/feature-flags';
+import { USE_ACTION_CARDS } from '@flights42/feature-flags';
 
 import { messageWidget } from '../../shared/ui-assistant/widgets/message-widget';
 import { ConfigService } from '../../shared/util-common/config-service';
 import { initAgentStore } from '../../shared/util-copilotkit/init-agent-store';
 import { destinationInfoCard } from '../ui/destination-info-card';
 import { flightWidget } from '../ui/flight-widget';
-import { hotelWidget } from '../ui/hotel-widget';
 import { bookFlightActionCard } from './action-cards/book-flight-action-card';
 import { cancelFlightActionCard } from './action-cards/cancel-flight-action-card';
 import { checkInTool } from './tools/check-in.tool';
@@ -19,9 +18,7 @@ import { toggleFlightSelectionTool } from './tools/toggle-flight-selection.tool'
 
 const AGENT_ID = 'ticketingAgent';
 
-const widgets = USE_MCP
-  ? [messageWidget, flightWidget]
-  : [messageWidget, flightWidget, hotelWidget];
+const widgets = [messageWidget, flightWidget];
 
 const actionCards = USE_ACTION_CARDS
   ? [bookFlightActionCard, cancelFlightActionCard]
