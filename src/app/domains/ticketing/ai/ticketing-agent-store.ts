@@ -15,8 +15,6 @@ import { toggleFlightSelectionTool } from './tools/toggle-flight-selection.tool'
 
 const AGENT_ID = 'ticketingAgent';
 
-const widgets = [messageWidget, flightWidget, hotelWidget];
-
 export function injectTicketingAgentStore() {
   initAgentStore({
     agentId: AGENT_ID,
@@ -30,7 +28,7 @@ export function injectTicketingAgentStore() {
       displayFlightDetailTool,
       checkInTool,
     ],
-    components: widgets,
+    components: [messageWidget, flightWidget, hotelWidget],
   });
 
   return injectAgentStore(AGENT_ID);
