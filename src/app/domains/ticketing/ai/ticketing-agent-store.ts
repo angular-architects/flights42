@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { inject } from '@angular/core';
 import { injectAgentStore } from '@copilotkit/angular';
 
@@ -16,22 +15,22 @@ import { toggleFlightSelectionTool } from './tools/toggle-flight-selection.tool'
 const AGENT_ID = 'ticketingAgent';
 
 export function injectTicketingAgentStore() {
+  // registerFrontendTool(...)
+  // registerComponent(...)
+
   initAgentStore({
     agentId: AGENT_ID,
     url: inject(ConfigService).agUiUrlFor(AGENT_ID),
     useServerMemory: true,
     frontendTools: [
-      // TODO: register findFlights tool
+      findFlightsTool,
       getLoadedFlightsTool,
       toggleFlightSelectionTool,
       getCurrentBasketTool,
       displayFlightDetailTool,
       checkInTool,
     ],
-    components: [
-      messageWidget,
-      // TODO: register flightWidget
-    ],
+    components: [messageWidget, flightWidget],
   });
 
   return injectAgentStore(AGENT_ID);
