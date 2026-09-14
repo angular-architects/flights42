@@ -33,8 +33,7 @@ export const appConfig: ApplicationConfig = {
       agents: { default: new HttpAgent({ url: '' }) },
     }),
 
-    // TODO: Enable A2UI rendering with the custom catalog
-
+    provideGenerativeUI({ ui: ticketingUI }),
     provideAppInitializer(() => registerCheckInFunction()),
 
     provideMarkdown(),

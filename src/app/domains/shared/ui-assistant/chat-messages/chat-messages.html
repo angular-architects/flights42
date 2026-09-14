@@ -39,11 +39,19 @@
     </article>
   }
 
-  <!--
-  TODO: If we have message.activity, display it in its own message
-  bubble using the copilot-activity component
-  (this is how A2UI surfaces are rendered)
-  -->
+  @if (message.activity) {
+    <article class="msg {{ message.variant }}">
+      <div class="avatar">{{ message.avatar }}</div>
+      <div>
+        <div class="bubble">
+          <copilot-activity
+            [message]="message.activity"
+            [agentId]="agentId()" />
+        </div>
+        <div class="meta"></div>
+      </div>
+    </article>
+  }
 }
 
 @if (pending()) {

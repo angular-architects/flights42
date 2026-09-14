@@ -45,10 +45,24 @@ export class App {
       (action: ActionPayload) => {
         console.log('[A2UI Event]', action);
 
-        // TODO: Add handler for increaseMiles action:
-        //       1. Get the passenger from the action context
-        //       2. Update its bonusMiles by 300 and write it back
-        // Hint: For writing back, use renderer.processMessages
+        if (action.name !== 'increaseMiles') {
+          return;
+        }
+
+        const passenger = action.context['passenger'] as Passenger;
+        this.renderer.processMessages([
+          {
+            version: '1.0',
+            updateDataModel: {
+              surfaceId: this.surfaceId,
+              path: '/passenger',
+              value: {
+                ...passenger,
+                bonusMiles: passenger.bonusMiles + 300,
+              },
+            },
+          },
+        ]);
       },
     );
 

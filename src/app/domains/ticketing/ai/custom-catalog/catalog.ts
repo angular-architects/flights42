@@ -22,8 +22,10 @@ export const ticketingUI = createGenerativeUI({
     },
   },
   components: {
-    // TODO: register our TicketWidget component under the name TicketWidget
-    // HINT: use ticketWidgetSchema as props and ticketWidgetDescription as
-    //       description
+    TicketWidget: {
+      props: ticketWidgetSchema,
+      description: ticketWidgetDescription,
+      component: TicketWidget,
+    },
   },
 });
