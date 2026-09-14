@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { inject, Injectable } from '@angular/core';
 import { CopilotKit } from '@copilotkit/angular';
 
@@ -14,10 +13,11 @@ export class PlanHandoff {
   async execute(plan: Plan): Promise<void> {
     this.ticketingChat.setMode('execution');
     const message = buildExecutionMessage(plan.steps);
-
-    // TODO: Send the message as a developer message to the execution agent
-    //       (await sendDeveloperMessage with copilotKit,
-    //       ticketingChat.executionStore and message)
+    await sendDeveloperMessage(
+      this.copilotKit,
+      this.ticketingChat.executionStore,
+      message,
+    );
   }
 }
 

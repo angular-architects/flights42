@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CopilotKit } from '@copilotkit/angular';
 
@@ -29,9 +28,9 @@ export class TravelPlannerStore {
 
   readonly request = signal(initialTravelRequest);
 
-  // TODO: Derive the plan from the refinement agent's state
-  //       (this.refinementAgentStore().state() as TravelPlan)
-  readonly plan = computed<TravelPlan>(() => initialTravelPlan);
+  readonly plan = computed(
+    () => this.refinementAgentStore().state() as TravelPlan,
+  );
 
   readonly hasPlan = computed(
     () => this.plan().flights.length > 0 || this.plan().hotels.length > 0,
@@ -75,13 +74,12 @@ export class TravelPlannerStore {
     this.setPlan(initialTravelPlan);
 
     const preamble = buildRefinementPreamble(preferences);
-
-    // TODO: If there is a preamble, add it as a developer message
-    //       (addDeveloperMessage with refinementAgentStore and preamble)
+    if (preamble) {
+      addDeveloperMessage(this.refinementAgentStore, preamble);
+    }
   }
 
   private setPlan(plan: TravelPlan): void {
-    // TODO: Write the plan to the refinement agent's state
-    //       (this.refinementAgentStore().agent.setState)
+    this.refinementAgentStore().agent.setState(plan);
   }
 }
