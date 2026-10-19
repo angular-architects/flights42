@@ -8,7 +8,6 @@ import {
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideCopilotKit } from '@copilotkit/angular';
 import { provideGenerativeUI } from '@copilotkit/angular/generative-ui';
-import { provideMCPApps } from '@copilotkit/angular/mcp-apps';
 import { provideMarkdown } from 'ngx-markdown';
 
 import { routes } from './app.routes';
@@ -16,7 +15,6 @@ import { BackendInfoService } from './domains/shared/util-common/backend-info-se
 import { ConfigService } from './domains/shared/util-common/config-service';
 import { ticketingUI } from './domains/ticketing/ai/custom-catalog/catalog';
 import { registerCheckInFunction } from './domains/ticketing/ai/custom-catalog/check-in-function';
-import { mcpAppsConfig } from './mcp-apps.config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -38,8 +36,6 @@ export const appConfig: ApplicationConfig = {
     // TODO: Enable A2UI rendering with the custom catalog
 
     provideAppInitializer(() => registerCheckInFunction()),
-
-    provideMCPApps(mcpAppsConfig),
 
     provideMarkdown(),
   ],
