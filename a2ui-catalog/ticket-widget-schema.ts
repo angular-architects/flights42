@@ -11,7 +11,8 @@ export const ticketSchema = z.object({
 export type Ticket = z.infer<typeof ticketSchema>;
 
 export const ticketWidgetSchema = z.object({
-  ticket: ticketSchema,
+  // TODO: describe the widget's prop ticket
+  // HINT: use the above declared ticketSchema
 });
 
 export const ticketWidgetDescription = `
