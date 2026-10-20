@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { DatePipe } from '@angular/common';
 import {
   AfterViewInit,
@@ -25,7 +26,9 @@ import { TicketQr } from './ticket-qr';
   styleUrl: './ticket-widget.css',
 })
 export class TicketWidget implements AfterViewInit {
-  readonly ticket = input.required<Ticket>();
+  // TODO: Get the ticket from CopilotKit: replace the signal below with a
+  //       required input named ticket of type Ticket
+  readonly ticket = signal<any>({});
 
   private readonly hostEl = inject(ElementRef<HTMLElement>);
   private readonly cdr = inject(ChangeDetectorRef);
