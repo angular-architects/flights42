@@ -11,6 +11,7 @@ import { injectReportingAgentStore } from './reporting-agent-store';
 import {
   collectToolCalls,
   getAssistantMessage,
+  getChartMessage,
   getCurrentStatus,
   getLatestJavaScriptCode,
 } from './reporting-store.helpers';
@@ -20,9 +21,7 @@ const initChart: ReportingChart = { title: '', data: [] };
 @Injectable({ providedIn: 'root' })
 export class ReportingStore {
   private readonly copilotKit = inject(CopilotKit);
-  private readonly agentStore = injectReportingAgentStore((chart) => {
-    this._chart.set(chart);
-  });
+  private readonly agentStore = injectReportingAgentStore();
 
   private readonly _chart = signal(initChart);
   private readonly _showToolDetails = signal(false);
@@ -36,6 +35,10 @@ export class ReportingStore {
 
   readonly hasChart = computed(() => this.chart().data.length > 0);
   readonly isRunning = computed(() => this.agentStore().isRunning());
+  readonly messages = computed(() => this.agentStore().messages());
+  readonly agentId = computed(() => this.agentStore().agent.agentId);
+
+  readonly chartMessage = computed(() => getChartMessage(this.messages()));
 
   readonly assistantMessage = computed(() =>
     getAssistantMessage(this.agentStore().messages()),
@@ -72,6 +75,10 @@ export class ReportingStore {
     }
     this.message.set(prompt);
     this.submit();
+  }
+
+  setChart(chart: ReportingChart): void {
+    this._chart.set(chart);
   }
 
   toggleToolDetails(): void {

@@ -1,5 +1,7 @@
 import { type Message } from '@copilotkit/angular';
 
+type AssistantMessage = Extract<Message, { role: 'assistant' }>;
+
 export interface ReportingToolCall {
   id: string;
   name: string;
@@ -20,6 +22,19 @@ export function getAssistantMessage(messages: readonly Message[]): string {
     }
   }
   return '';
+}
+
+export function getChartMessage(
+  messages: readonly Message[],
+): AssistantMessage | undefined {
+  return messages
+    .filter((message) => message.role === 'assistant')
+    .filter((message) =>
+      message.toolCalls?.some(
+        (toolCall) => toolCall.function.name === 'executeJavaScript',
+      ),
+    )
+    .at(-1);
 }
 
 export function collectToolCalls(

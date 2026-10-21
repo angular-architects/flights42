@@ -1,6 +1,23 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
+import { type AngularToolCall, type ToolRenderer } from '@copilotkit/angular';
 import { z } from 'zod';
 
-import { createFrontendTool } from '../../../shared/util-copilotkit/tool-definition';
+import { createRenderToolCall } from '../../../shared/util-copilotkit/tool-definition';
+import { ReportingStore } from './reporting-store';
+
+const executeJavaScriptArgsSchema = z.object({
+  code: z.string(),
+  title: z.string(),
+});
+
+export type ExecuteJavaScriptArgs = z.infer<typeof executeJavaScriptArgsSchema>;
 
 const renderChartSchema = z.object({
   title: z.string(),
@@ -9,17 +26,41 @@ const renderChartSchema = z.object({
 
 export type ReportingChart = z.infer<typeof renderChartSchema>;
 
-export function createRenderChartTool(
-  onRender: (chart: ReportingChart) => void,
-) {
-  return createFrontendTool({
-    name: 'renderChart',
-    description:
-      'Renders the supplied data as a bar chart in the user interface.',
-    parameters: renderChartSchema,
-    handler: async (chart) => {
-      onRender(chart);
-      return { ok: true };
-    },
-  });
+@Component({
+  selector: 'app-render-chart',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '',
+})
+export class RenderChart implements ToolRenderer<ExecuteJavaScriptArgs> {
+  readonly toolCall = input.required<AngularToolCall<ExecuteJavaScriptArgs>>();
+
+  private readonly result = computed(() => this.toolCall().result);
+
+  constructor() {
+    const store = inject(ReportingStore);
+    effect(() => {
+      const chart = parseResult(this.result());
+      if (chart) {
+        store.setChart(chart);
+      }
+    });
+  }
+}
+
+export const renderChartToolCall = createRenderToolCall({
+  name: 'executeJavaScript',
+  args: executeJavaScriptArgsSchema,
+  component: RenderChart,
+});
+
+function parseResult(result: string | undefined): ReportingChart | null {
+  if (!result) {
+    return null;
+  }
+  try {
+    const parsed = renderChartSchema.safeParse(JSON.parse(result));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }

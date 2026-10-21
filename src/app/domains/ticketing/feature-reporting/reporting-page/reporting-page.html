@@ -73,6 +73,15 @@
   </div>
 }
 
+@let chartCall = chartMessage();
+@if (chartCall) {
+  <copilot-render-tool-calls
+    [message]="chartCall"
+    [messages]="messages()"
+    [isLoading]="isRunning()"
+    [agentId]="agentId()" />
+}
+
 @if (hasChart()) {
   <h2>{{ chart().title }}</h2>
 
