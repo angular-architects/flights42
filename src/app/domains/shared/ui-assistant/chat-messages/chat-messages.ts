@@ -9,6 +9,8 @@ import {
 } from '@copilotkit/angular';
 import { MarkdownComponent } from 'ngx-markdown';
 
+import { RunInfo } from '../run-info/run-info';
+
 const SKIPPED_TOOLS = ['render_a2ui'];
 
 type ActivityMessage = Extract<Message, { role: 'activity' }>;
@@ -61,6 +63,7 @@ interface ChatMessageView {
     CopilotActivity,
     CopilotKitStyles,
     MarkdownComponent,
+    RunInfo,
   ],
   templateUrl: './chat-messages.html',
   styleUrls: ['./chat-messages.css'],

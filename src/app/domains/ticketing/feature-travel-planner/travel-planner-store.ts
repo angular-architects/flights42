@@ -14,7 +14,7 @@ import { injectTravelPlannerAgentStore } from './travel-planner-agent-store';
 import {
   buildPlannerPrompt,
   buildRefinementPreamble,
-  extractTravelPlan,
+  readGeneratedPlan,
 } from './travel-planner-store.helpers';
 import { injectTravelRefinementAgentStore } from './travel-refinement-agent-store';
 import { initialTravelRequest } from './travel-request-model';
@@ -55,7 +55,7 @@ export class TravelPlannerStore {
     this.resetRefinement(request.preferences);
     await sendMessage(this.copilotKit, this.plannerAgentStore, prompt);
 
-    const plan = extractTravelPlan(this.messages());
+    const plan = readGeneratedPlan(this.messages());
     if (!plan) {
       return;
     }

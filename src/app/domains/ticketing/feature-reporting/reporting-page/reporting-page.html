@@ -73,12 +73,13 @@
   </div>
 }
 
-@if (hasChart()) {
-  <h2>{{ chart().title }}</h2>
-
-  <div class="chart-wrapper">
-    <canvas #chartCanvas></canvas>
-  </div>
+@let chartCall = chartMessage();
+@if (hasChart() && chartCall) {
+  <copilot-render-tool-calls
+    [message]="chartCall"
+    [messages]="messages()"
+    [agentId]="agentId()"
+    [isLoading]="isRunning()" />
 
   @if (assistantMessage()) {
     <p class="mt-20">{{ assistantMessage() }}</p>

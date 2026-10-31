@@ -36,10 +36,6 @@
   cursor: pointer;
 }
 
-.chart-wrapper {
-  margin-left: 1.5rem;
-}
-
 /* --- Tool transparency status pill ---------------------------------------- */
 
 .tool-status {

@@ -3,20 +3,15 @@ import { injectAgentStore } from '@copilotkit/angular';
 
 import { ConfigService } from '../../../shared/util-common/config-service';
 import { initAgentStore } from '../../../shared/util-copilotkit/init-agent-store';
-import {
-  createRenderChartTool,
-  type ReportingChart,
-} from './render-chart.tool';
+import { chartWidget } from './chart-widget';
 
 const AGENT_ID = 'reportingAgent';
 
-export function injectReportingAgentStore(
-  onRender: (chart: ReportingChart) => void,
-) {
+export function injectReportingAgentStore() {
   initAgentStore({
     agentId: AGENT_ID,
     url: inject(ConfigService).agUiUrlFor(AGENT_ID),
-    frontendTools: [createRenderChartTool(onRender)],
+    toolCallRenderer: [chartWidget],
   });
 
   return injectAgentStore(AGENT_ID);
