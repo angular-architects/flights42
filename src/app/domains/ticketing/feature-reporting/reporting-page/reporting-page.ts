@@ -1,22 +1,13 @@
-import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Chart } from 'chart.js/auto';
+import { RenderToolCalls } from '@copilotkit/angular';
 
-import { CHART_COLORS } from '../chart/chart-colors';
-import { DataItem } from '../chart/data-item';
 import { ReportingStore } from './reporting-store';
 
 @Component({
   selector: 'app-reporting-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, RenderToolCalls],
   templateUrl: './reporting-page.html',
   styleUrl: './reporting-page.css',
 })
@@ -28,7 +19,9 @@ export class ReportingPage {
   protected readonly currentStatus = this.store.currentStatus;
   protected readonly assistantMessage = this.store.assistantMessage;
 
-  protected readonly chart = this.store.chart;
+  protected readonly messages = this.store.messages;
+  protected readonly agentId = this.store.agentId;
+  protected readonly chartMessage = this.store.chartMessage;
   protected readonly hasChart = this.store.hasChart;
 
   protected readonly toolCalls = this.store.toolCalls;
@@ -36,24 +29,6 @@ export class ReportingPage {
 
   protected readonly latestJavaScriptCode = this.store.latestJavaScriptCode;
   protected readonly showCodeDetails = this.store.showCodeDetails;
-
-  protected readonly canvas =
-    viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
-
-  constructor() {
-    afterRenderEffect((onCleanup) => {
-      const data = this.chart().data;
-      const canvasElm = this.canvas();
-      const canvas = canvasElm?.nativeElement;
-
-      if (canvas && data.length > 0) {
-        const chart = renderChart(data, canvas);
-        onCleanup(() => {
-          chart.destroy();
-        });
-      }
-    });
-  }
 
   protected submit(): void {
     this.store.submit();
@@ -70,30 +45,4 @@ export class ReportingPage {
   protected toggleCodeDetails(): void {
     this.store.toggleCodeDetails();
   }
-}
-
-function renderChart(data: DataItem[], canvas: HTMLCanvasElement): Chart {
-  const chart = new Chart(canvas, {
-    type: 'bar',
-    options: {
-      responsive: true,
-      indexAxis: 'y',
-      plugins: {
-        legend: {
-          display: false,
-        },
-      },
-    },
-    data: {
-      labels: data.map((item) => item.name),
-      datasets: [
-        {
-          backgroundColor: CHART_COLORS,
-          data: data.map((item) => item.value),
-        },
-      ],
-    },
-  });
-  chart.render();
-  return chart;
 }

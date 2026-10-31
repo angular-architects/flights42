@@ -6,8 +6,8 @@ import {
   sendMessage,
 } from '../../../shared/util-copilotkit/agent-store-helper';
 import { examplePrompts } from './example-prompts';
-import { type ReportingChart } from './render-chart.tool';
 import { injectReportingAgentStore } from './reporting-agent-store';
+import { selectChart, selectChartMessage } from './reporting-chart';
 import {
   collectToolCalls,
   getAssistantMessage,
@@ -15,27 +15,25 @@ import {
   getLatestJavaScriptCode,
 } from './reporting-store.helpers';
 
-const initChart: ReportingChart = { title: '', data: [] };
-
 @Injectable({ providedIn: 'root' })
 export class ReportingStore {
   private readonly copilotKit = inject(CopilotKit);
-  private readonly agentStore = injectReportingAgentStore((chart) => {
-    this._chart.set(chart);
-  });
+  private readonly agentStore = injectReportingAgentStore();
 
-  private readonly _chart = signal(initChart);
   private readonly _showToolDetails = signal(false);
   private readonly _showCodeDetails = signal(false);
 
   readonly message = signal('');
 
-  readonly chart = this._chart.asReadonly();
   readonly showToolDetails = this._showToolDetails.asReadonly();
   readonly showCodeDetails = this._showCodeDetails.asReadonly();
 
-  readonly hasChart = computed(() => this.chart().data.length > 0);
   readonly isRunning = computed(() => this.agentStore().isRunning());
+  readonly messages = computed(() => this.agentStore().messages());
+  readonly agentId = computed(() => this.agentStore().agent.agentId);
+
+  readonly chartMessage = computed(() => selectChartMessage(this.messages()));
+  readonly hasChart = computed(() => !!selectChart(this.messages()));
 
   readonly assistantMessage = computed(() =>
     getAssistantMessage(this.agentStore().messages()),
@@ -58,7 +56,6 @@ export class ReportingStore {
     if (!content) {
       return;
     }
-    this._chart.set(initChart);
     this._showToolDetails.set(false);
     this._showCodeDetails.set(false);
     reset(this.agentStore);

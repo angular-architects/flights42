@@ -1,19 +1,38 @@
 import { type Message } from '@copilotkit/angular';
 import { addDays, format } from 'date-fns';
+import { z } from 'zod';
 
-import { FlightInfo } from '../data/flight-info';
-import { HotelInfo } from '../data/hotel-info';
 import { sortHotelsByRoute } from './sort-hotels-by-route';
 import { type TravelPlan } from './travel-plan-model';
 import { type TravelRequest } from './travel-request-model';
+import { selectBackgroundTask } from './travel-workflow-progress/travel-workflow-progress.helpers';
 
 const DAYS_UNTIL_DEPARTURE = 10;
 const DATE_FORMAT = 'yyyy-MM-dd';
 
-interface ShownWidget {
-  name: string;
-  props: Record<string, unknown>;
-}
+const generatedPlanSchema = z.object({
+  result: z.object({
+    summary: z.string(),
+    flights: z.array(
+      z.object({
+        id: z.number(),
+        from: z.string(),
+        to: z.string(),
+        date: z.string(),
+        delay: z.number(),
+      }),
+    ),
+    hotels: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        stars: z.number(),
+        imageUrl: z.string(),
+        city: z.string(),
+      }),
+    ),
+  }),
+});
 
 export function buildPlannerPrompt(request: TravelRequest): string {
   const days = Number(request.duration);
@@ -54,60 +73,16 @@ export function buildRefinementPreamble(
   `.trim();
 }
 
-export function extractTravelPlan(
+export function readGeneratedPlan(
   messages: readonly Message[],
 ): TravelPlan | undefined {
-  const widgets = collectWidgets(messages);
-  const summaries = selectProp<string>(widgets, 'messageWidget', 'text');
-  const flights = selectProp<FlightInfo>(widgets, 'flightWidget', 'flight');
-  const hotels = selectProp<HotelInfo>(widgets, 'hotelWidget', 'hotel');
-
-  if (flights.length === 0 && hotels.length === 0) {
+  const task = selectBackgroundTask(messages);
+  if (task?.status !== 'completed') {
     return undefined;
   }
-
-  return {
-    summary: summaries[0] ?? '',
-    flights,
-    hotels: sortHotelsByRoute(hotels, flights),
-  };
-}
-
-function collectWidgets(messages: readonly Message[]): ShownWidget[] {
-  const widgets: ShownWidget[] = [];
-  for (const message of messages) {
-    if (message.role !== 'assistant' || !message.toolCalls) {
-      continue;
-    }
-    for (const toolCall of message.toolCalls) {
-      const props = parseProps(toolCall.function.arguments);
-      if (props) {
-        widgets.push({ name: toolCall.function.name, props });
-      }
-    }
-  }
-  return widgets;
-}
-
-function selectProp<T>(
-  widgets: readonly ShownWidget[],
-  widgetName: string,
-  propName: string,
-): T[] {
-  return widgets
-    .filter((widget) => widget.name === widgetName)
-    .map((widget) => widget.props[propName] as T | undefined)
-    .filter((value): value is T => !!value);
-}
-
-function parseProps(args: string): Record<string, unknown> | undefined {
-  try {
-    const parsed: unknown = JSON.parse(args);
-    if (parsed && typeof parsed === 'object') {
-      return parsed as Record<string, unknown>;
-    }
-    return undefined;
-  } catch {
+  const plan = generatedPlanSchema.safeParse(task.result).data?.result;
+  if (!plan) {
     return undefined;
   }
+  return { ...plan, hotels: sortHotelsByRoute(plan.hotels, plan.flights) };
 }

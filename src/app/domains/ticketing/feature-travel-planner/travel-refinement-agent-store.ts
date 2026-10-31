@@ -4,20 +4,16 @@ import { injectAgentStore } from '@copilotkit/angular';
 import { messageWidget } from '../../shared/ui-assistant/widgets/message-widget';
 import { ConfigService } from '../../shared/util-common/config-service';
 import { initAgentStore } from '../../shared/util-copilotkit/init-agent-store';
-import { flightWidget } from '../ui/flight-widget';
-import { hotelWidget } from '../ui/hotel-widget';
 import { initialTravelPlan } from './travel-plan-model';
 
 const AGENT_ID = 'travelRefinementAgent';
-
-const widgets = [messageWidget, flightWidget, hotelWidget];
 
 export function injectTravelRefinementAgentStore() {
   initAgentStore({
     agentId: AGENT_ID,
     url: inject(ConfigService).agUiUrlFor(AGENT_ID),
     useServerMemory: true,
-    components: [...widgets],
+    components: [messageWidget],
     initialState: initialTravelPlan,
   });
 

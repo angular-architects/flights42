@@ -19,9 +19,7 @@ import { toggleFlightSelectionTool } from './tools/toggle-flight-selection.tool'
 
 const AGENT_ID = 'ticketingAgent';
 
-const widgets = USE_MCP
-  ? [messageWidget, flightWidget]
-  : [messageWidget, flightWidget, hotelWidget];
+const widgets = USE_MCP ? [messageWidget] : [messageWidget, hotelWidget];
 
 const actionCards = USE_ACTION_CARDS
   ? [bookFlightActionCard, cancelFlightActionCard]
@@ -40,7 +38,7 @@ export function injectTicketingAgentStore() {
       displayFlightDetailTool,
       checkInTool,
     ],
-    toolCallRenderer: [...actionCards],
+    toolCallRenderer: [...actionCards, flightWidget],
     components: [...widgets, destinationInfoCard],
   });
 
