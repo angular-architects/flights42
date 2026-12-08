@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "concurrently -n mcp,ai,app -c blue,magenta,green \"npm run mcp-server\" \"npm run ai-server\" \"npm run frontend\"",
+    "frontend": "ng serve",
     "ai-server": "mastra dev --dir ai-server/src/mastra",
     "ai-server:build": "mastra build --dir ai-server/src/mastra",
     "ai-server:start": "mastra start --dir ai-server/src/mastra",
