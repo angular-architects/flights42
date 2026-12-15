@@ -224,10 +224,10 @@ function renderBarChart({ labels, datasets, title }: ChartArgs): string {
 function renderPieChart({ labels, datasets, title }: ChartArgs): string {
   const data = datasets[0]?.data ?? [];
   const W = 480;
-  const H = 320;
+  const H = 270;
   const cx = 320;
-  const cy = title ? 168 : 156;
-  const r = 110;
+  const cy = title ? 152 : 135;
+  const r = 105;
   const total = data.reduce((sum, v) => sum + v, 0) || 1;
 
   let angle = -Math.PI / 2;

@@ -11,7 +11,9 @@ import {
   registerRenderToolCall,
   type RenderToolCallConfig,
 } from '@copilotkit/angular';
+import { GENERATIVE_UI_CONFIG } from '@copilotkit/angular/generative-ui';
 
+import { attachA2uiTransport } from './a2ui-transport';
 import { attachSentFilter, developerMessagesAsUser } from './agent-middlewares';
 
 export interface InitAgentStoreConfig {
@@ -31,6 +33,7 @@ export interface InitAgentStoreConfig {
 
 export function initAgentStore(config: InitAgentStoreConfig): void {
   const copilotKit = inject(CopilotKit);
+  const generativeUI = inject(GENERATIVE_UI_CONFIG, { optional: true });
 
   const httpAgent = new HttpAgent({
     agentId: config.agentId,
@@ -44,6 +47,9 @@ export function initAgentStore(config: InitAgentStoreConfig): void {
   if (config.useServerMemory) {
     // Server memory already has the history, so only send new messages
     attachSentFilter(httpAgent);
+  }
+  if (generativeUI) {
+    attachA2uiTransport(httpAgent, generativeUI.ui);
   }
 
   copilotKit.updateRuntime({

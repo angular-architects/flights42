@@ -228,10 +228,7 @@
                 "input": "projects/simple-client/public"
               }
             ],
-            "styles": [
-              "node_modules/@copilotkit/angular/dist/styles.css",
-              "projects/simple-client/src/styles.css"
-            ]
+            "styles": ["projects/simple-client/src/styles.css"]
           },
           "configurations": {
             "production": {

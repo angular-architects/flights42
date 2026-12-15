@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import type { A2uiMessage } from '@a2ui/web_core/v0_9';
+import type { AgentToRendererMessage } from '@a2ui/agent';
+import { TICKETING_CATALOG_ID } from '@flights42/a2ui-catalog/catalog-id';
 import { DISPLAY_DSL } from '@flights42/feature-flags';
 
-import { A2UI_DEFAULT_CATALOG_ID } from '../a2ui/validate-and-build-surface.js';
 import {
   type BookedFlight,
   getBookedFlights,
@@ -15,7 +15,7 @@ import { searchRentalCars } from '../tools/search-rental-cars.js';
 import { weatherForecast, weatherIconFor } from '../tools/weather-forecast.js';
 import type { DashboardSpec, DashboardTile } from './dashboard-spec.js';
 
-const A2UI_VERSION = 'v0.9' as const;
+const A2UI_VERSION = '1.0' as const;
 // Default cap on rows we render per flight table tile when the spec
 // doesn't override it. Protects us from runaway DOM trees if the
 // upstream data grows. Tile types that previously had no cap stay
@@ -43,8 +43,8 @@ export interface DataStep {
 
 export interface CompiledDashboard {
   surfaceId: string;
-  structural: A2uiMessage[];
-  dataModel: A2uiMessage[];
+  structural: AgentToRendererMessage[];
+  dataModel: AgentToRendererMessage[];
   dataSteps: DataStep[];
 }
 
@@ -56,11 +56,11 @@ interface DashboardData {
 interface TileBuildResult {
   rootChildren: string[];
   components: Component[];
-  dataOps: A2uiMessage[];
+  dataOps: AgentToRendererMessage[];
 }
 
 /**
- * Deterministically compiles a dashboard spec into a complete A2UI v0.9
+ * Deterministically compiles a dashboard spec into a complete A2UI 1.0
  * surface (`createSurface` + `updateComponents` + `updateDataModel`).
  *
  * All tile types map to a fixed component layout; the only data
@@ -155,10 +155,10 @@ function assembleDashboard(
   dataSteps: DataStep[],
 ): CompiledDashboard {
   const surfaceId = options.surfaceId ?? `dash-${randomUUID()}`;
-  const catalogId = A2UI_DEFAULT_CATALOG_ID;
+  const catalogId = TICKETING_CATALOG_ID;
 
   const allComponents: Component[] = [];
-  const allDataOps: A2uiMessage[] = [];
+  const allDataOps: AgentToRendererMessage[] = [];
   const rootChildren: string[] = [];
 
   spec.tiles.forEach((tile, idx) => {
@@ -175,15 +175,15 @@ function assembleDashboard(
   };
   const components = [root, ...allComponents];
 
-  const structural: A2uiMessage[] = [
+  const structural: AgentToRendererMessage[] = [
     {
       version: A2UI_VERSION,
       createSurface: { surfaceId, catalogId },
-    } as unknown as A2uiMessage,
+    },
     {
       version: A2UI_VERSION,
       updateComponents: { surfaceId, components },
-    } as unknown as A2uiMessage,
+    },
   ];
 
   return { surfaceId, structural, dataModel: allDataOps, dataSteps };
@@ -241,7 +241,7 @@ function buildFlightsTable(
   const hdrId = tileId(idx, 'hdr');
   const lastColumnHeader = onlyDelayed ? 'Delay (min)' : 'Status';
   const headerCellIds = ['c0', 'c1', 'c2', 'c3'].map(
-    (slot) => `${hdrId}-${slot}`,
+    (slot) => `${hdrId}_${slot}`,
   );
 
   const rowIds: string[] = [];
@@ -254,7 +254,7 @@ function buildFlightsTable(
   }[] = [];
 
   if (flights.length === 0) {
-    const emptyId = `${bodyId}-empty`;
+    const emptyId = `${bodyId}_empty`;
     components.push(
       { id: cardId, component: 'Card', child: bodyId },
       {
@@ -266,7 +266,6 @@ function buildFlightsTable(
         id: titleId,
         component: 'Text',
         text: titleFor(tile.from, tile.to, onlyDelayed),
-        variant: 'h2',
       },
       {
         id: emptyId,
@@ -283,7 +282,7 @@ function buildFlightsTable(
   for (let j = 0; j < flights.length; j += 1) {
     const rowId = `${tileId(idx, 'r')}${j}`;
     rowIds.push(rowId);
-    const cellIds = [0, 1, 2, 3].map((c) => `${rowId}-c${c}`);
+    const cellIds = [0, 1, 2, 3].map((c) => `${rowId}_c${c}`);
     const f = flights[j];
     const datePart = f.date.slice(0, 10);
     const timePart = f.date.slice(11, 16);
@@ -325,7 +324,6 @@ function buildFlightsTable(
       id: titleId,
       component: 'Text',
       text: titleFor(tile.from, tile.to, onlyDelayed),
-      variant: 'h2',
     },
     {
       id: hdrId,
@@ -445,8 +443,8 @@ function chartTile(
     components: [
       { id: cardId, component: 'Card', child: bodyId },
       { id: bodyId, component: 'Column', children: [titleId, imgId] },
-      { id: titleId, component: 'Text', text: title, variant: 'h2' },
-      { id: imgId, component: 'Image', url: { path } },
+      { id: titleId, component: 'Text', text: `## ${title}` },
+      { id: imgId, component: 'Image', url: { '@path': path } },
     ],
     dataOps: [dataOp(surfaceId, tilePath(idx), { chart: chartUrl })],
   };
@@ -466,7 +464,7 @@ function buildBoardingPasses(
     return { rootChildren: [], components: [], dataOps: [] };
   }
 
-  const stackId = 'boarding-stack';
+  const stackId = 'boarding_stack';
   const ticketIds = flights.map((_, j) => `${tileId(idx, 't')}${j}`);
 
   const components: Component[] = [
@@ -475,7 +473,7 @@ function buildBoardingPasses(
       const widget: Component = {
         id: ticketIds[j],
         component: 'TicketWidget',
-        ticket: { path: pathFor(idx, `tickets/${j}`) },
+        ticket: { '@path': pathFor(idx, `tickets/${j}`) },
       };
       return widget;
     }),
@@ -511,7 +509,7 @@ function buildBookedFlightsList(
   const titleId = tileId(idx, 'title');
 
   if (flights.length === 0) {
-    const emptyId = `${bodyId}-empty`;
+    const emptyId = `${bodyId}_empty`;
     return {
       rootChildren: [cardId],
       components: [
@@ -520,8 +518,7 @@ function buildBookedFlightsList(
         {
           id: titleId,
           component: 'Text',
-          text: 'My booked flights',
-          variant: 'h2',
+          text: '## My booked flights',
         },
         {
           id: emptyId,
@@ -540,11 +537,11 @@ function buildBookedFlightsList(
 
   flights.forEach((flight, j) => {
     const rowId = `${tileId(idx, 'r')}${j}`;
-    const colId = `${rowId}-col`;
-    const titleNodeId = `${rowId}-title`;
-    const metaId = `${rowId}-meta`;
-    const btnId = `${rowId}-btn`;
-    const btnLabelId = `${btnId}-label`;
+    const colId = `${rowId}_col`;
+    const titleNodeId = `${rowId}_title`;
+    const metaId = `${rowId}_meta`;
+    const btnId = `${rowId}_btn`;
+    const btnLabelId = `${btnId}_label`;
     rowIds.push(rowId);
 
     const path = (key: string) => pathFor(idx, `flights/${j}/${key}`);
@@ -569,13 +566,12 @@ function buildBookedFlightsList(
       {
         id: titleNodeId,
         component: 'Text',
-        text: { path: path('route') },
-        variant: 'h3',
+        text: { '@path': path('route') },
       },
       {
         id: metaId,
         component: 'Text',
-        text: { path: path('meta') },
+        text: { '@path': path('meta') },
         variant: 'body',
       },
     );
@@ -587,9 +583,9 @@ function buildBookedFlightsList(
           component: 'Button',
           child: btnLabelId,
           action: {
-            event: {
-              name: 'checkIn',
-              context: { flightId: { path: path('id') } },
+            functionCall: {
+              '@call': 'checkIn',
+              args: { flightId: { '@path': path('id') } },
             },
           },
         },
@@ -614,7 +610,7 @@ function buildBookedFlightsList(
 
     flightRows.push({
       id: flight.id,
-      route: `${flight.from} → ${flight.to}`,
+      route: `### ${flight.from} → ${flight.to}`,
       meta,
     });
   });
@@ -631,8 +627,7 @@ function buildBookedFlightsList(
     {
       id: titleId,
       component: 'Text',
-      text: 'My booked flights',
-      variant: 'h2',
+      text: '## My booked flights',
     },
   );
 
@@ -650,7 +645,7 @@ function buildFlightSearch(
   const fromId = tileId(idx, 'from');
   const toId = tileId(idx, 'to');
   const btnId = tileId(idx, 'btn');
-  const btnLabelId = `${btnId}-label`;
+  const btnLabelId = `${btnId}_label`;
   const fromPath = pathFor(idx, 'search/from');
   const toPath = pathFor(idx, 'search/to');
 
@@ -664,20 +659,19 @@ function buildFlightSearch(
     {
       id: titleId,
       component: 'Text',
-      text: 'Find a flight',
-      variant: 'h2',
+      text: '## Find a flight',
     },
     {
       id: fromId,
       component: 'TextField',
       label: 'From',
-      value: { path: fromPath },
+      value: { '@path': fromPath },
     },
     {
       id: toId,
       component: 'TextField',
       label: 'To',
-      value: { path: toPath },
+      value: { '@path': toPath },
     },
     {
       id: btnId,
@@ -686,9 +680,10 @@ function buildFlightSearch(
       action: {
         event: {
           name: 'dashboardFlightSearch',
+          userMessage: 'Search flights',
           context: {
-            from: { path: fromPath },
-            to: { path: toPath },
+            from: { '@path': fromPath },
+            to: { '@path': toPath },
           },
         },
       },
@@ -780,7 +775,7 @@ function buildWeatherList(
   const titleId = tileId(idx, 'title');
 
   if (flights.length === 0) {
-    const emptyId = `${bodyId}-empty`;
+    const emptyId = `${bodyId}_empty`;
     return {
       rootChildren: [cardId],
       components: [
@@ -789,8 +784,7 @@ function buildWeatherList(
         {
           id: titleId,
           component: 'Text',
-          text: 'Weather at your destinations',
-          variant: 'h2',
+          text: '## Weather at your destinations',
         },
         {
           id: emptyId,
@@ -814,7 +808,7 @@ function buildWeatherList(
     components.push({
       id: lineId,
       component: 'Text',
-      text: { path },
+      text: { '@path': path },
       variant: 'body',
     });
     const w = weatherForecast(flight.to, flight.date);
@@ -839,8 +833,7 @@ function buildWeatherList(
     {
       id: titleId,
       component: 'Text',
-      text: 'Weather at your destinations',
-      variant: 'h2',
+      text: '## Weather at your destinations',
     },
   );
 
@@ -864,10 +857,10 @@ function imageRowList(args: {
 
   items.forEach((item, j) => {
     const rowId = `${tileId(idx, 'r')}${j}`;
-    const imgId = `${rowId}-img`;
-    const colId = `${rowId}-col`;
-    const titleNodeId = `${rowId}-title`;
-    const subId = `${rowId}-sub`;
+    const imgId = `${rowId}_img`;
+    const colId = `${rowId}_col`;
+    const titleNodeId = `${rowId}_title`;
+    const subId = `${rowId}_sub`;
     rowIds.push(rowId);
 
     const imgPath = pathFor(idx, `items/${j}/image`);
@@ -876,7 +869,7 @@ function imageRowList(args: {
 
     components.push(
       { id: rowId, component: 'Row', align: 'start', children: [imgId, colId] },
-      { id: imgId, component: 'Image', url: { path: imgPath }, weight: 1 },
+      { id: imgId, component: 'Image', url: { '@path': imgPath }, weight: 1 },
       {
         id: colId,
         component: 'Column',
@@ -886,20 +879,19 @@ function imageRowList(args: {
       {
         id: titleNodeId,
         component: 'Text',
-        text: { path: titlePath },
-        variant: 'h3',
+        text: { '@path': titlePath },
       },
       {
         id: subId,
         component: 'Text',
-        text: { path: subPath },
+        text: { '@path': subPath },
         variant: 'body',
       },
     );
 
     itemRows.push({
       image: item.imageUrl,
-      title: item.title,
+      title: `### ${item.title}`,
       subtitle: item.subtitle,
     });
   });
@@ -913,21 +905,25 @@ function imageRowList(args: {
       component: 'Column',
       children: [titleId, ...rowIds],
     },
-    { id: titleId, component: 'Text', text: title, variant: 'h2' },
+    { id: titleId, component: 'Text', text: `## ${title}` },
   );
 
   return { rootChildren: [cardId], components, dataOps };
 }
 
-function dataOp(surfaceId: string, path: string, value: unknown): A2uiMessage {
+function dataOp(
+  surfaceId: string,
+  path: string,
+  value: unknown,
+): AgentToRendererMessage {
   return {
     version: A2UI_VERSION,
     updateDataModel: { surfaceId, path, value },
-  } as unknown as A2uiMessage;
+  };
 }
 
 function tileId(idx: number, suffix: string): string {
-  return `t${idx}-${suffix}`;
+  return `t${idx}_${suffix}`;
 }
 
 function pathFor(idx: number, suffix: string): string {
@@ -948,15 +944,15 @@ function routeKey(from: string, to: string): string {
 
 function titleFor(from: string, to: string, onlyDelayed: boolean): string {
   return onlyDelayed
-    ? `Delayed flights ${from} → ${to}`
-    : `Flights ${from} → ${to}`;
+    ? `## Delayed flights ${from} → ${to}`
+    : `## Flights ${from} → ${to}`;
 }
 
 function cellText(id: string, path: string): Component {
   return {
     id,
     component: 'Text',
-    text: { path },
+    text: { '@path': path },
     weight: 1,
   };
 }
@@ -965,8 +961,7 @@ function headerText(id: string, label: string): Component {
   return {
     id,
     component: 'Text',
-    text: label,
-    variant: 'h5',
+    text: `**${label}**`,
     weight: 1,
   };
 }
