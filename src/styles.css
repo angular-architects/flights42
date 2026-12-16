@@ -788,15 +788,15 @@ app-checkin-page #confirmation button:first-child:hover {
   background: color-mix(in srgb, var(--color-primary) 85%, black);
 }
 
-app-checkin-page .reactive-form {
+app-checkin-page .passenger-fields {
   display: grid;
   gap: 16px;
   grid-template-columns: 1fr 1fr;
   margin-bottom: 20px;
 }
 
-app-checkin-page .reactive-form > div:nth-child(3),
-app-checkin-page .reactive-form > fieldset {
+app-checkin-page .passenger-fields > div:nth-child(3),
+app-checkin-page .passenger-fields > fieldset {
   grid-column: 1 / -1;
 }
 

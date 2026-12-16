@@ -1,33 +1,44 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { CopilotKit } from '@copilotkit/angular';
 
 import {
   reset,
   sendMessage,
 } from '../../shared/util-copilotkit/agent-store-helper';
+import { initTicketInfo } from '../data/ticket-info';
 import { injectCheckinAgentStore } from './checkin-agent-store';
-import { CheckinTicketStore } from './checkin-ticket-store';
+import { fileToBase64Image } from './file-utils';
 
-/**
- * Max edge length (in CSS pixels) the uploaded ticket image is
- * downscaled to before being base64-encoded and sent to the agent.
- * Larger ⇒ more legible for vision; smaller ⇒ cheaper. 1280 px is a
- * good middle ground for most boarding passes.
- */
-const MAX_IMAGE_EDGE_PX = 1280;
+export type CheckinExtractionStatus =
+  'idle' | 'uploading' | 'analyzing' | 'filled' | 'error';
 
-/** JPEG quality used by the canvas re-encode. */
-const JPEG_QUALITY = 0.85;
-
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class CheckinChatService {
-  private readonly ticketStore = inject(CheckinTicketStore);
   private readonly copilotKit = inject(CopilotKit);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly _extractedTicket = signal(initTicketInfo);
+  private readonly _status = signal<CheckinExtractionStatus>('idle');
+  private readonly _errorMessage = signal<string | undefined>(undefined);
+
+  readonly extractedTicket = this._extractedTicket.asReadonly();
+  readonly status = this._status.asReadonly();
+  readonly errorMessage = this._errorMessage.asReadonly();
 
   // No memory: every uploaded ticket is a fresh extraction. Server memory is
   // disabled on the agent store so previous threads can't leak into this
   // stateless flow, and the client transcript is reset before each upload.
-  readonly chat = injectCheckinAgentStore();
+  readonly chat = injectCheckinAgentStore((ticket) => {
+    this._extractedTicket.set(ticket);
+    this.setStatus('filled');
+  });
+
+  constructor() {
+    const agent = this.chat().agent;
+    this.destroyRef.onDestroy(() => {
+      agent.abortRun();
+    });
+  }
 
   /**
    * Reads the file, optionally downscales it to keep the token cost
@@ -36,21 +47,19 @@ export class CheckinChatService {
    */
   async submitTicketImage(file: File): Promise<void> {
     if (!file.type.startsWith('image/')) {
-      this.ticketStore.setStatus(
-        'error',
-        'Please select an image file (PNG or JPEG).',
-      );
+      this.setStatus('error', 'Please select an image file (PNG or JPEG).');
       return;
     }
 
-    this.ticketStore.reset();
-    this.ticketStore.setStatus('uploading');
+    this._extractedTicket.set(initTicketInfo);
+    this.setStatus('uploading');
 
     try {
-      const { base64, mimeType } = await this.fileToBase64Image(file);
-      this.ticketStore.setStatus('analyzing');
+      const { base64, mimeType } = await fileToBase64Image(file);
+      this.setStatus('analyzing');
 
       reset(this.chat);
+      const threadId = this.chat().agent.threadId;
 
       await sendMessage(this.copilotKit, this.chat, [
         {
@@ -66,8 +75,13 @@ export class CheckinChatService {
           },
         },
       ]);
+
+      const isCurrentScan = this.chat().agent.threadId === threadId;
+      if (isCurrentScan && this._status() === 'analyzing') {
+        this.setStatus('error');
+      }
     } catch (error) {
-      this.ticketStore.setStatus(
+      this.setStatus(
         'error',
         error instanceof Error
           ? error.message
@@ -76,99 +90,11 @@ export class CheckinChatService {
     }
   }
 
-  /**
-   * Loads the file as an `HTMLImageElement`, draws it onto a canvas
-   * scaled so the longer edge is at most `MAX_IMAGE_EDGE_PX`, then
-   * encodes it as a JPEG base64 string (no `data:` prefix — that is
-   * what AG-UI expects in `source.value`).
-   *
-   * Falls back to the original file bytes if the canvas pipeline is
-   * unavailable (e.g. SSR or unsupported `image/*` type).
-   */
-  private async fileToBase64Image(
-    file: File,
-  ): Promise<{ base64: string; mimeType: string }> {
-    if (
-      typeof document === 'undefined' ||
-      typeof URL === 'undefined' ||
-      typeof URL.createObjectURL !== 'function'
-    ) {
-      return {
-        base64: await this.readFileAsBase64(file),
-        mimeType: file.type,
-      };
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    try {
-      const image = await this.loadImage(objectUrl);
-      const { canvas, scaled } = this.drawScaled(image);
-
-      // If we did not need to scale and the source was already a
-      // common type, prefer the original bytes (no re-encode loss).
-      if (
-        !scaled &&
-        (file.type === 'image/jpeg' || file.type === 'image/png')
-      ) {
-        return {
-          base64: await this.readFileAsBase64(file),
-          mimeType: file.type,
-        };
-      }
-
-      const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-      const commaIndex = dataUrl.indexOf(',');
-      const base64 = commaIndex >= 0 ? dataUrl.slice(commaIndex + 1) : dataUrl;
-      return { base64, mimeType: 'image/jpeg' };
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  }
-
-  private loadImage(src: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('The image could not be loaded.'));
-      image.src = src;
-    });
-  }
-
-  private drawScaled(image: HTMLImageElement): {
-    canvas: HTMLCanvasElement;
-    scaled: boolean;
-  } {
-    const longestEdge = Math.max(image.naturalWidth, image.naturalHeight);
-    const scale =
-      longestEdge > MAX_IMAGE_EDGE_PX ? MAX_IMAGE_EDGE_PX / longestEdge : 1;
-    const targetWidth = Math.max(1, Math.round(image.naturalWidth * scale));
-    const targetHeight = Math.max(1, Math.round(image.naturalHeight * scale));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Canvas is not supported in this browser.');
-    }
-    ctx.drawImage(image, 0, 0, targetWidth, targetHeight);
-    return { canvas, scaled: scale < 1 };
-  }
-
-  private readFileAsBase64(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        if (typeof result !== 'string') {
-          reject(new Error('The file could not be read.'));
-          return;
-        }
-        const commaIndex = result.indexOf(',');
-        resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
-      };
-      reader.onerror = () => reject(new Error('The file could not be read.'));
-      reader.readAsDataURL(file);
-    });
+  private setStatus(
+    status: CheckinExtractionStatus,
+    errorMessage?: string,
+  ): void {
+    this._status.set(status);
+    this._errorMessage.set(errorMessage);
   }
 }

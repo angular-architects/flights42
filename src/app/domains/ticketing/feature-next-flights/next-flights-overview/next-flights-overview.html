@@ -9,7 +9,6 @@
         (selectedChange)="updateSelected(ticket.id, $event)">
         <button
           [routerLink]="['/checkin', { ticketId: ticket.id }]"
-          [queryParams]="{ expertMode: true }"
           queryParamsHandling="merge"
           fragment="confirmation">
           Check-in

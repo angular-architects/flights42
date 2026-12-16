@@ -15,54 +15,63 @@
         }
       </div>
 
-      <fieldset [formGroup]="passengerGroup" class="reactive-form">
+      <fieldset class="passenger-fields">
         <div>
           <label for="firstName">First Name</label>
-          <input formControlName="firstName" id="firstName" />
+          <input [formField]="checkinForm.passenger.firstName" id="firstName" />
         </div>
         <div>
           <label for="lastName">Last Name</label>
-          <input formControlName="lastName" id="lastName" />
+          <input [formField]="checkinForm.passenger.lastName" id="lastName" />
         </div>
         <div class="contact-fields-row">
           <div class="contact-field">
             <label for="email">Email Address</label>
-            <input formControlName="email" id="email" />
-            <div class="phone-number-hint">
-              We send the ticket to this address
-            </div>
-            @if (passengerGroup.controls.email.invalid) {
-              <div>{{ passengerGroup.controls.email.errors | json }}</div>
+            <input [formField]="checkinForm.passenger.email" id="email" />
+            <div class="email-hint">We send the ticket to this address</div>
+            @if (checkinForm.passenger.email().invalid()) {
+              <div>
+                {{ checkinForm.passenger.email().errorSummary() | json }}
+              </div>
             }
           </div>
           <div class="contact-field">
             <label for="phoneNumber">Phone</label>
-            <input formControlName="phoneNumber" id="phoneNumber" />
-            <div class="phone-number-hint">
-              Full Number: {{ fullPhoneNumber() }}
-            </div>
-            @if (passengerGroup.controls.phoneNumber.invalid) {
-              <div>{{ passengerGroup.controls.phoneNumber.errors | json }}</div>
+            <input
+              [formField]="checkinForm.passenger.phoneNumber"
+              id="phoneNumber" />
+            @if (checkinForm.passenger.phoneNumber().invalid()) {
+              <div>
+                {{ checkinForm.passenger.phoneNumber().errorSummary() | json }}
+              </div>
             }
           </div>
         </div>
 
-        <fieldset formGroupName="passport" class="passport-fields">
+        <fieldset class="passport-fields">
           <div class="passport-field">
             <label for="passportNumber">Passport Number</label>
-            <input formControlName="passportNumber" id="passportNumber" />
+            <input
+              [formField]="checkinForm.passenger.passport.passportNumber"
+              id="passportNumber" />
           </div>
           <div class="passport-field">
             <label for="issuedOn">Issued on</label>
-            <input formControlName="issuedOn" id="issuedOn" />
+            <input
+              [formField]="checkinForm.passenger.passport.issuedOn"
+              id="issuedOn" />
           </div>
           <div class="passport-field">
             <label for="validUntil">Valid until</label>
-            <input formControlName="validUntil" id="validUntil" />
+            <input
+              [formField]="checkinForm.passenger.passport.validUntil"
+              id="validUntil" />
           </div>
           <div class="passport-field">
             <label for="issuingAuthority">Issuing Authority</label>
-            <input formControlName="issuingAuthority" id="issuingAuthority" />
+            <input
+              [formField]="checkinForm.passenger.passport.issuingAuthority"
+              id="issuingAuthority" />
           </div>
         </fieldset>
       </fieldset>
@@ -83,7 +92,7 @@
         </div>
       </div>
 
-      <div [routerLink]="[]" id="confirmation">
+      <div id="confirmation">
         <button (click)="checkin()" type="button">Check-in</button>
         <button (click)="navigateToNextFlights()" type="button">
           Next Flights
@@ -108,10 +117,10 @@
       type="file"
       accept="image/png,image/jpeg"
       (change)="onTicketFileSelected($event)" />
-    @if (extractionStatusLine()) {
+    @if (statusLine()) {
       <p class="ticket-upload__status">
-        {{ extractionStatusLine() }}
-        @if (isAnalyzingDocument()) {
+        {{ statusLine() }}
+        @if (checkinChat.status() === 'analyzing') {
           <span class="ai-wait-indicator tool-status-dots" aria-hidden="true">
             <span></span>
             <span></span>
