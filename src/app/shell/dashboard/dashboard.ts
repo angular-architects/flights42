@@ -21,7 +21,7 @@ type ActivityMessage = Extract<Message, { role: 'activity' }>;
 interface DashboardToolCall {
   id: string;
   name: string;
-  args: unknown;
+  argsText: string;
   status: 'pending' | 'complete';
 }
 
@@ -41,7 +41,9 @@ export class Dashboard {
   protected readonly preventCaching = inject(DashboardPrefs).preventCaching;
 
   protected readonly activities = computed<ActivityMessage[]>(() =>
-    this.chat().messages().filter(isActivityMessage),
+    this.chat()
+      .messages()
+      .filter((message) => message.role === 'activity'),
   );
 
   protected readonly hasOutput = computed(() => this.activities().length > 0);
@@ -86,14 +88,6 @@ export class Dashboard {
   protected toggleToolDetails(): void {
     this.showToolDetails.update((value) => !value);
   }
-
-  protected formatToolArgs(args: unknown): string {
-    return formatToolArgs(args);
-  }
-}
-
-function isActivityMessage(message: Message): message is ActivityMessage {
-  return message.role === 'activity';
 }
 
 function collectToolCalls(messages: readonly Message[]): DashboardToolCall[] {
@@ -110,10 +104,11 @@ function collectToolCalls(messages: readonly Message[]): DashboardToolCall[] {
       continue;
     }
     for (const toolCall of message.toolCalls) {
+      const args = parseToolArguments(toolCall.function.arguments);
       calls.push({
         id: toolCall.id,
         name: toolCall.function.name,
-        args: parseToolArguments(toolCall.function.arguments),
+        argsText: formatToolArgs(args),
         status: resolved.has(toolCall.id) ? 'complete' : 'pending',
       });
     }
