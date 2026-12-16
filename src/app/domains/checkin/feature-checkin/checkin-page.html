@@ -120,7 +120,7 @@
     @if (statusLine()) {
       <p class="ticket-upload__status">
         {{ statusLine() }}
-        @if (checkinChat.status() === 'analyzing') {
+        @if (status() === 'analyzing') {
           <span class="ai-wait-indicator tool-status-dots" aria-hidden="true">
             <span></span>
             <span></span>

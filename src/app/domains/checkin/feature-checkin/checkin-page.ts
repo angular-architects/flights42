@@ -42,7 +42,7 @@ export class CheckinPage {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly checkinChat = inject(CheckinChatService);
+  private readonly checkinChat = inject(CheckinChatService);
 
   protected readonly ticketId = input<string>();
 
@@ -55,8 +55,10 @@ export class CheckinPage {
 
   protected readonly checkinForm = form(this.checkinModel, checkinSchema);
 
+  protected readonly status = this.checkinChat.status;
+
   protected readonly statusLine = computed(() =>
-    toStatusLine(this.checkinChat.status(), this.checkinChat.errorMessage()),
+    toStatusLine(this.status(), this.checkinChat.errorMessage()),
   );
 
   constructor() {

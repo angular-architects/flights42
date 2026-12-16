@@ -21,13 +21,28 @@ import { ReportingStore } from './reporting-store';
   styleUrl: './reporting-page.css',
 })
 export class ReportingPage {
-  protected readonly store = inject(ReportingStore);
+  private readonly store = inject(ReportingStore);
 
-  protected readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chart');
+  protected readonly message = this.store.message;
+  protected readonly isRunning = this.store.isRunning;
+  protected readonly currentStatus = this.store.currentStatus;
+  protected readonly assistantMessage = this.store.assistantMessage;
+
+  protected readonly chart = this.store.chart;
+  protected readonly hasChart = this.store.hasChart;
+
+  protected readonly toolCalls = this.store.toolCalls;
+  protected readonly showToolDetails = this.store.showToolDetails;
+
+  protected readonly latestJavaScriptCode = this.store.latestJavaScriptCode;
+  protected readonly showCodeDetails = this.store.showCodeDetails;
+
+  protected readonly canvas =
+    viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
 
   constructor() {
     afterRenderEffect((onCleanup) => {
-      const data = this.store.chart().data;
+      const data = this.chart().data;
       const canvasElm = this.canvas();
       const canvas = canvasElm?.nativeElement;
 
@@ -38,6 +53,22 @@ export class ReportingPage {
         });
       }
     });
+  }
+
+  protected submit(): void {
+    this.store.submit();
+  }
+
+  protected useExamplePrompt(index: number): void {
+    this.store.useExamplePrompt(index);
+  }
+
+  protected toggleToolDetails(): void {
+    this.store.toggleToolDetails();
+  }
+
+  protected toggleCodeDetails(): void {
+    this.store.toggleCodeDetails();
   }
 }
 
