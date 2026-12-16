@@ -14,8 +14,10 @@ export class TicketingChatService {
   private readonly chatRegistry = inject(ChatRegistry);
   private readonly agentMode = inject(AgentModeService);
 
+  readonly executionStore = injectTicketingAgentStore();
+
   private readonly stores = {
-    execution: injectTicketingAgentStore(),
+    execution: this.executionStore,
     plan: injectPlanningAgentStore(),
   };
 

@@ -8,18 +8,18 @@ import { flightWidget } from '../ui/flight-widget';
 import { hotelWidget } from '../ui/hotel-widget';
 import { initialTravelPlan } from './travel-plan-model';
 
-export const TRAVEL_REFINEMENT_AGENT_ID = 'travelRefinementAgent';
+const AGENT_ID = 'travelRefinementAgent';
 
 const widgets = [messageWidget, flightWidget, hotelWidget];
 
 export function injectTravelRefinementAgentStore() {
   initAgentStore({
-    agentId: TRAVEL_REFINEMENT_AGENT_ID,
-    url: inject(ConfigService).agUiUrlFor(TRAVEL_REFINEMENT_AGENT_ID),
+    agentId: AGENT_ID,
+    url: inject(ConfigService).agUiUrlFor(AGENT_ID),
     useServerMemory: true,
     components: [...widgets],
     initialState: initialTravelPlan,
   });
 
-  return injectAgentStore(TRAVEL_REFINEMENT_AGENT_ID);
+  return injectAgentStore(AGENT_ID);
 }

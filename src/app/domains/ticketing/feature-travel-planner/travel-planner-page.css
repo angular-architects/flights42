@@ -68,11 +68,6 @@
   cursor: pointer;
 }
 
-.planner-error {
-  color: #b00020;
-  margin: 1rem 0;
-}
-
 .planner-output {
   display: flex;
   flex-direction: column;
@@ -80,8 +75,7 @@
 }
 
 @media (min-width: 1200px) {
-  .planner-output,
-  .planner-error {
+  .planner-output {
     max-width: 50%;
   }
 }
@@ -110,6 +104,11 @@
   gap: 1.25rem;
   min-width: 0;
   height: 100%;
+}
+
+.flights-stack:empty,
+.hotel-stack:empty {
+  display: none;
 }
 
 .flight-cell {

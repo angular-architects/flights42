@@ -16,6 +16,7 @@ import { ReactiveFlightSearch } from './feature-booking/reactive-flight-search/r
 import { SummaryPage } from './feature-booking/summary-page/summary-page';
 import { ReportingPage } from './feature-reporting/reporting-page/reporting-page';
 import { TravelPlannerPage } from './feature-travel-planner/travel-planner-page';
+import { TravelPlannerStore } from './feature-travel-planner/travel-planner-store';
 
 export const bookingRoutes: Routes = [
   {
@@ -79,6 +80,12 @@ export const bookingRoutes: Routes = [
   {
     path: 'travel-planner',
     component: TravelPlannerPage,
+    canActivate: [
+      () => {
+        inject(TravelPlannerStore).init();
+        return true;
+      },
+    ],
   },
 ];
 

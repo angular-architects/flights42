@@ -4,7 +4,6 @@ import { injectAgentStore } from '@copilotkit/angular';
 import { messageWidget } from '../../shared/ui-assistant/widgets/message-widget';
 import { ConfigService } from '../../shared/util-common/config-service';
 import { initAgentStore } from '../../shared/util-copilotkit/init-agent-store';
-import { PLANNING_AGENT_ID } from './agent-ids';
 import { findFlightsTool } from './tools/find-flights.tool';
 import { getCurrentBasketTool } from './tools/get-current-basket.tool';
 import { getLoadedFlightsTool } from './tools/get-loaded-flights.tool';
@@ -18,6 +17,8 @@ import { setPlanTool } from './tools/plan/set-plan.tool';
 import { swapPlanStepsTool } from './tools/plan/swap-plan-steps.tool';
 import { updatePlanStepTool } from './tools/plan/update-plan-step.tool';
 import { planWidget } from './widgets/plan-widget';
+
+const AGENT_ID = 'planningAgent';
 
 const planTools = [
   getPlanTool,
@@ -33,8 +34,8 @@ const planTools = [
 
 export function injectPlanningAgentStore() {
   initAgentStore({
-    agentId: PLANNING_AGENT_ID,
-    url: inject(ConfigService).agUiUrlFor(PLANNING_AGENT_ID),
+    agentId: AGENT_ID,
+    url: inject(ConfigService).agUiUrlFor(AGENT_ID),
     useServerMemory: true,
     frontendTools: [
       findFlightsTool,
@@ -45,5 +46,5 @@ export function injectPlanningAgentStore() {
     components: [messageWidget, planWidget],
   });
 
-  return injectAgentStore(PLANNING_AGENT_ID);
+  return injectAgentStore(AGENT_ID);
 }
