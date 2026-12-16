@@ -1,19 +1,8 @@
 import { z } from 'zod';
 
 export const renderA2uiInputSchema = z.object({
-  surfaceId: z
+  express: z
     .string()
-    .describe('Unique id for the surface, e.g. "booked_flights_table".'),
-  components: z
-    .array(z.record(z.string(), z.unknown()))
-    .describe(
-      'Flat A2UI 1.0 component array. Exactly one entry must have id "root".',
-    ),
-  data: z
-    .record(z.string(), z.unknown())
-    .optional()
-    .describe(
-      'Initial surface data model for { "@path": "/..." } bindings (forms, lists).',
-    ),
+    .describe('Complete A2UI Express program that creates one surface.'),
 });
 export type RenderA2uiInput = z.infer<typeof renderA2uiInputSchema>;

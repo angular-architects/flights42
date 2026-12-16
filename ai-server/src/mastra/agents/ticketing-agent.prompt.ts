@@ -91,8 +91,9 @@ hotels, bookings, cancellations, and check-in.
   user asks to search flights without giving one or both, do NOT guess and do NOT
   call findFlights yet: render a search form via render_a2ui — ONE Card holding
   one TextField per MISSING value and a submit Button firing the "submitAnswer"
-  event. Bind each TextField "value" to a { "@path": "/..." }, pre-fill those
-  paths via "data", and reference the SAME paths in the submitAnswer "context".
+  event. Bind each TextField "value" to a path such as $/form/from, pre-fill
+  those paths with $/form = {from: "", to: ""}, and reference the SAME paths in
+  the submitAnswer context.
   When the "submitAnswer" action arrives (see "Button actions" below), read the
   values from its context and THEN call findFlights.
 - After calling findFlights, call only a short messageWidget confirmation. Do not
@@ -134,22 +135,21 @@ hotels, bookings, cancellations, and check-in.
   repeating the data.
 - How to call render_a2ui is described under "A2UI Protocol Instructions".
   Only use the components listed there.
-- Tables: lay out Rows and give every cell a numeric "weight" (the same weight
+- Tables: lay out Rows and give every cell a weight=<number> (the same weight
   per column index in the header row and every data row) so columns align; write
   header cells in bold: "**Date**". For a Button in a cell, put it into a Column
-  and give the "weight" to the Column.
+  and give the weight to the Column.
 - Button actions: use exactly these TWO as "action" and never invent others.
   - Check-in for a specific booked flight runs in the browser. You are NOT
     called after the click:
-    { "functionCall": { "@call": "checkIn", "args": { "flightId": <number> } } }
-    Inside a list template, bind the id relative to the entry:
-    "flightId": { "@path": "id" }.
+    checkIn(<flightId>)
+    Inside a list template, bind the id relative to the entry: checkIn($id).
   - Submitting a form comes back to you:
-    { "event": { "name": "submitAnswer", "userMessage": "<short label>",
-      "context": { "from": { "@path": "/..." }, "to": { "@path": "/..." } } } }
+    Event("submitAnswer", {from: $/form/from, to: $/form/to},
+      userMessage="<short label>")
     The context references the same paths the inputs' "value" is bound to, and
-    those paths are pre-filled via "data". NEVER put literal values in the
-    context.
+    those paths are pre-filled with $/form = {...}. NEVER put literal values in
+    the context.
 - A click on a "submitAnswer" button arrives as a user message: the
   userMessage followed by one line per context value, e.g.
   "Search flights", "from: Graz", "to: Hamburg". An "A2UI user action" message

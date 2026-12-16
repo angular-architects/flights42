@@ -31,8 +31,7 @@ Text as heading).
 
 Prop: ticket - the booked flight as an object { id, from, to, date (ISO string),
 optional delay (minutes) }; pass it as a literal object copied from the flight
-data, or bind it to a flight object in the data model, e.g.
-{ "@path": "/flights/0" }. Gate, seat and passenger are NOT configurable - the
-widget renders a generic boarding pass. Do not provide a "passenger" or "status"
-prop.
+data, or bind it to a flight object in the data model. Gate, seat and passenger
+are NOT configurable - the widget renders a generic boarding pass. Do not
+provide a "passenger" or "status" prop.
 `;
