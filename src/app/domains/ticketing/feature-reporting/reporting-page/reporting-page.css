@@ -36,11 +36,6 @@
   cursor: pointer;
 }
 
-.reporting-error {
-  color: #b00020;
-  margin: 1rem 0;
-}
-
 .chart-wrapper {
   margin-left: 1.5rem;
 }
