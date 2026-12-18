@@ -2,13 +2,19 @@ import {
   AngularCatalog,
   BASIC_COMPONENTS,
   BASIC_FUNCTIONS,
-} from '@a2ui/angular/v0_9';
+  createComponentImplementation,
+} from '@a2ui/angular';
 
 import { formatIdImplementation } from './format-id';
-import { milesProgressEntry } from './miles-progress';
+import { MilesProgress } from './miles-progress';
+import { milesProgressApi } from './miles-progress-api';
 
 export const customCatalog = new AngularCatalog(
   'https://example.com/catalogs/flights42-a2ui-demo',
-  [...BASIC_COMPONENTS, milesProgressEntry],
+  '1.0',
+  [
+    ...BASIC_COMPONENTS,
+    createComponentImplementation(milesProgressApi, MilesProgress),
+  ],
   [...BASIC_FUNCTIONS, formatIdImplementation],
 );

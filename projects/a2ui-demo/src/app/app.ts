@@ -1,5 +1,5 @@
-import { A2uiRendererService, SurfaceComponent } from '@a2ui/angular/v0_9';
-import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
+import { A2uiRendererService, SurfaceComponent } from '@a2ui/angular';
+import type { ActionPayload } from '@a2ui/web_core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +7,7 @@ import {
   inject,
 } from '@angular/core';
 
-import type { Passenger } from './custom-catalog/miles-progress-context';
+import type { Passenger } from './custom-catalog/miles-progress-api';
 import { createSurfaceMessages } from './passenger-card';
 
 @Component({
@@ -42,17 +42,17 @@ export class App {
 
   private registerHandler(): void {
     const subscription = this.renderer.surfaceGroup.onAction.subscribe(
-      (action: A2uiClientAction) => {
+      (action: ActionPayload) => {
         console.log('[A2UI Event]', action);
 
         if (action.name !== 'increaseMiles') {
           return;
         }
 
-        const passenger = action.context as Passenger;
+        const passenger = action.context['passenger'] as Passenger;
         this.renderer.processMessages([
           {
-            version: 'v0.9',
+            version: '1.0',
             updateDataModel: {
               surfaceId: this.surfaceId,
               path: '/passenger',

@@ -1220,6 +1220,7 @@ copilot-generative-ui-chat-card {
 
 /* Share the width of a row by weight, independent of the content. */
 .a2ui-surface [copilotgenerativeuirow] > [style*='flex-grow'],
+.a2ui-surface [copilotgenerativeuirow] > app-basic-button > button,
 .a2ui-surface [copilotgenerativeuirow] > [copilotgenerativeuiimage] > img {
   flex-basis: 0;
   min-width: 0;

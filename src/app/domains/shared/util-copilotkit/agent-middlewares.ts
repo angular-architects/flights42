@@ -7,7 +7,8 @@ import {
   type RunAgentInput,
 } from '@ag-ui/client';
 import { type Message } from '@ag-ui/core';
-import { map, type Observable, tap } from 'rxjs';
+import { A2UI_ACTIVITY_TYPE } from '@standard_ui/ag-ui';
+import { filter, map, type Observable, tap } from 'rxjs';
 
 function isProxiedMcpRequest(input: RunAgentInput): boolean {
   return Boolean(
@@ -86,6 +87,23 @@ export const developerMessagesAsUser: MiddlewareFunction = (input, next) => {
       : message;
   });
   return next.run({ ...input, messages });
+};
+
+// StandardUIMiddleware adds its own activities but keeps the A2UI ones.
+// Nothing renders the originals, so keep them out of the chat history.
+export const hideA2uiActivities: MiddlewareFunction = (input, next) => {
+  const events = next.run(input);
+  return events.pipe(
+    filter((event) => event['activityType'] !== A2UI_ACTIVITY_TYPE),
+  );
+};
+
+// CopilotKit sends its whole catalog (about 100 kB) with each request.
+// The server has its own catalog and does not need it.
+export const omitCatalog: MiddlewareFunction = (input, next) => {
+  const forwardedProps = { ...input.forwardedProps };
+  delete forwardedProps['copilotkit'];
+  return next.run({ ...input, forwardedProps });
 };
 
 const sentFilters = new WeakMap<AbstractAgent, SentFilterMiddleware>();

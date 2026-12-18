@@ -200,18 +200,18 @@
 }
 
 /* A2UI surfaces in the chat: match our native ".card" and outline ".btn". */
-:host ::ng-deep .bubble.bubble--a2ui {
+:host ::ng-deep .bubble:has(.a2ui-surface) {
   width: 95%;
   font-family: var(--font-family);
 }
 
-:host ::ng-deep .bubble--a2ui [copilotgenerativeuicard] {
+:host ::ng-deep .bubble .a2ui-surface [copilotgenerativeuicard] {
   border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
   border-radius: 12px !important;
   background: var(--color-white) !important;
 }
 
-:host ::ng-deep .bubble--a2ui [copilotgenerativeuibutton] {
+:host ::ng-deep .bubble .a2ui-surface [copilotgenerativeuibutton] {
   align-self: flex-start;
   border: 1px solid var(--color-primary) !important;
   border-radius: var(--border-radius) !important;

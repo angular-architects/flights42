@@ -1,165 +1,159 @@
-import type { A2uiMessage } from '@a2ui/web_core/v0_9';
+import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0';
 
 import { customCatalog } from './custom-catalog/custom-catalog';
-import type { Passenger } from './custom-catalog/miles-progress-context';
+import type { Passenger } from './custom-catalog/miles-progress-api';
 
 export function createSurfaceMessages(
   surfaceId: string,
   passenger: Passenger,
-): A2uiMessage[] {
+): AgentToRendererMessage[] {
   return [
     {
-      version: 'v0.9',
+      version: '1.0',
       createSurface: {
         surfaceId,
         catalogId: customCatalog.id,
       },
     },
     {
-      version: 'v0.9',
+      version: '1.0',
       updateComponents: {
         surfaceId,
         components: [
           {
             id: 'root',
             component: 'Column',
-            children: ['passenger-card', 'miles-progress'],
+            children: ['passenger_card', 'miles_progress'],
           },
           {
-            id: 'passenger-card',
+            id: 'passenger_card',
             component: 'Card',
-            child: 'passenger-card-column',
+            child: 'passenger_card_column',
           },
           {
-            id: 'passenger-card-column',
+            id: 'passenger_card_column',
             component: 'Column',
-            children: ['headline', 'details', 'increase-button'],
+            children: ['headline', 'details', 'increase_button'],
           },
           {
             id: 'headline',
             component: 'Text',
-            text: 'Passenger Card',
-            variant: 'h2',
+            text: '## Passenger Card',
           },
           {
             id: 'details',
             component: 'Row',
-            children: ['labels-column', 'values-column'],
+            children: ['labels_column', 'values_column'],
             align: 'start',
           },
           {
-            id: 'labels-column',
+            id: 'labels_column',
             component: 'Column',
             children: [
-              'passenger-id-label',
-              'passenger-first-name-label',
-              'passenger-last-name-label',
-              'passenger-bonus-miles-label',
+              'passenger_id_label',
+              'passenger_first_name_label',
+              'passenger_last_name_label',
+              'passenger_bonus_miles_label',
             ],
           },
           {
-            id: 'values-column',
+            id: 'values_column',
             component: 'Column',
             children: [
-              'passenger-id-value',
-              'passenger-first-name-value',
-              'passenger-last-name-value',
-              'passenger-bonus-miles-value',
+              'passenger_id_value',
+              'passenger_first_name_value',
+              'passenger_last_name_value',
+              'passenger_bonus_miles_value',
             ],
           },
           {
-            id: 'passenger-id-label',
+            id: 'passenger_id_label',
             component: 'Text',
             text: 'ID: ',
             variant: 'body',
           },
           {
-            id: 'passenger-id-value',
+            id: 'passenger_id_value',
             component: 'Text',
             text: {
-              call: 'formatId',
+              '@call': 'formatId',
               args: {
-                value: { path: '/passenger/id' },
+                value: { '@path': '/passenger/id' },
               },
-              returnType: 'string',
             },
             variant: 'body',
           },
           {
-            id: 'passenger-first-name-label',
+            id: 'passenger_first_name_label',
             component: 'Text',
             text: 'First name: ',
             variant: 'body',
           },
           {
-            id: 'passenger-first-name-value',
+            id: 'passenger_first_name_value',
             component: 'Text',
-            text: { path: '/passenger/firstName' },
+            text: { '@path': '/passenger/firstName' },
             variant: 'body',
           },
           {
-            id: 'passenger-last-name-label',
+            id: 'passenger_last_name_label',
             component: 'Text',
             text: 'Last name: ',
             variant: 'body',
           },
           {
-            id: 'passenger-last-name-value',
+            id: 'passenger_last_name_value',
             component: 'Text',
-            text: { path: '/passenger/lastName' },
+            text: { '@path': '/passenger/lastName' },
             variant: 'body',
           },
           {
-            id: 'passenger-bonus-miles-label',
+            id: 'passenger_bonus_miles_label',
             component: 'Text',
             text: 'Bonus miles: ',
             variant: 'body',
           },
           {
-            id: 'passenger-bonus-miles-value',
+            id: 'passenger_bonus_miles_value',
             component: 'Text',
             text: {
-              call: 'formatNumber',
+              '@call': 'formatNumber',
               args: {
-                value: { path: '/passenger/bonusMiles' },
+                value: { '@path': '/passenger/bonusMiles' },
                 decimals: 0,
               },
-              returnType: 'string',
             },
             variant: 'body',
           },
           {
-            id: 'increase-button',
+            id: 'increase_button',
             component: 'Button',
-            child: 'increase-button-label',
+            child: 'increase_button_label',
             action: {
               event: {
                 name: 'increaseMiles',
                 context: {
-                  id: { path: '/passenger/id' },
-                  firstName: { path: '/passenger/firstName' },
-                  lastName: { path: '/passenger/lastName' },
-                  bonusMiles: { path: '/passenger/bonusMiles' },
+                  passenger: { '@path': '/passenger' },
                 },
               },
             },
           },
           {
-            id: 'increase-button-label',
+            id: 'increase_button_label',
             component: 'Text',
             text: 'Increase Miles',
             variant: 'body',
           },
           {
-            id: 'miles-progress',
+            id: 'miles_progress',
             component: 'MilesProgress',
-            passenger: { path: '/passenger' },
+            passenger: { '@path': '/passenger' },
           },
         ],
       },
     },
     {
-      version: 'v0.9',
+      version: '1.0',
       updateDataModel: {
         surfaceId,
         path: '/passenger',

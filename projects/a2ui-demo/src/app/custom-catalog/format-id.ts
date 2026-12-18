@@ -1,12 +1,14 @@
 import {
   createFunctionImplementation,
   type FunctionImplementation,
-} from '@a2ui/web_core/v0_9';
+} from '@a2ui/web_core';
 import { z } from 'zod/v3';
+
+import { binding } from './utils';
 
 const formatIdSchema = z
   .object({
-    value: z.number(),
+    value: binding(z.number()),
   })
   .strict();
 

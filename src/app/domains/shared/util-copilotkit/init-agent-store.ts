@@ -11,10 +11,19 @@ import {
   registerRenderToolCall,
   type RenderToolCallConfig,
 } from '@copilotkit/angular';
-import { GENERATIVE_UI_CONFIG } from '@copilotkit/angular/generative-ui';
+import {
+  exportA2UICatalog,
+  GENERATIVE_UI_CONFIG,
+} from '@copilotkit/angular/generative-ui';
+import { createA2uiAdapter, toA2uiCatalog } from '@standard_ui/a2ui';
+import { StandardUIMiddleware } from '@standard_ui/ag-ui/middleware';
 
-import { attachA2uiTransport } from './a2ui-transport';
-import { attachSentFilter, developerMessagesAsUser } from './agent-middlewares';
+import {
+  attachSentFilter,
+  developerMessagesAsUser,
+  hideA2uiActivities,
+  omitCatalog,
+} from './agent-middlewares';
 
 export interface InitAgentStoreConfig {
   agentId: string;
@@ -49,7 +58,13 @@ export function initAgentStore(config: InitAgentStoreConfig): void {
     attachSentFilter(httpAgent);
   }
   if (generativeUI) {
-    attachA2uiTransport(httpAgent, generativeUI.ui);
+    const catalog = toA2uiCatalog(exportA2UICatalog(generativeUI.ui));
+    const adapter = createA2uiAdapter({ catalogs: [catalog] });
+    httpAgent.use(
+      hideA2uiActivities,
+      new StandardUIMiddleware({ a2uiActivities: { adapter } }),
+      omitCatalog,
+    );
   }
 
   copilotKit.updateRuntime({

@@ -40,13 +40,12 @@
   }
 
   @if (message.activity) {
-    @let activity = message.activity;
     <article class="msg {{ message.variant }}">
       <div class="avatar">{{ message.avatar }}</div>
       <div>
-        <div class="bubble" [class.bubble--a2ui]="activity.isSurface">
+        <div class="bubble">
           <copilot-activity
-            [message]="activity.message"
+            [message]="message.activity"
             [agentId]="agentId()" />
         </div>
         <div class="meta"></div>
