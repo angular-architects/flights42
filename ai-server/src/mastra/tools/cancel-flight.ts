@@ -41,7 +41,7 @@ const suspendOptionSchema = z.object({
 export const cancelFlightTool = createTool({
   id: 'cancelFlight',
   description:
-    'Cancels a previously booked flight for the current passenger. Requires explicit user approval once pre-checks pass. Fails if the flight is not booked.',
+    'Cancels a previously booked flight for the current passenger. Fails if the flight is not booked.',
   inputSchema: z.object({
     flightId: z.number().describe('The id of the flight to cancel.'),
   }),
