@@ -4,7 +4,6 @@ import { Memory } from '@mastra/memory';
 import { defaultOptions, model } from '../config.js';
 import { bookFlightTool } from '../tools/book-flight.js';
 import { cancelFlightTool } from '../tools/cancel-flight.js';
-import { findBookedFlightsTool } from '../tools/find-booked-flights.js';
 import { ticketingAgentPrompt } from './ticketing-agent.prompt.js';
 
 export const ticketingAgent = new Agent({
@@ -14,7 +13,7 @@ export const ticketingAgent = new Agent({
   model,
   defaultOptions,
   tools: {
-    findBookedFlightsTool,
+    // TODO: register the findBookedFlightsTool
     bookFlightTool,
     cancelFlightTool,
   },
