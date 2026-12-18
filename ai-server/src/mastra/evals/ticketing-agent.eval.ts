@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { checks } from '@mastra/evals/checks';
 import { expectEvals } from '@mastra/evals/vitest';
 import { test } from 'vitest';
@@ -20,8 +19,11 @@ test.for(cases)('ticketingAgent: $input', async (item) => {
   const agent = mastra.getAgent('ticketingAgent');
   const scorer = mastra.getScorer('answerScorer');
 
-  // TODO: Call await expectEvals({ ... }).toPass() for the agent:
-  //       - run the item 5 times with a concurrency of 5
-  //       - gate: the agent called the findBookedFlightsTool
-  //       - scorer: use the scorer above with a threshold of 0.8
+  await expectEvals({
+    target: agent,
+    data: Array(5).fill(item),
+    concurrency: 5,
+    gates: [checks.calledTool('findBookedFlightsTool')],
+    scorers: [{ scorer, threshold: 0.8 }],
+  }).toPass();
 });
