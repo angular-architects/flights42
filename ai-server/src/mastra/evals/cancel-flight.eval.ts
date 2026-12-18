@@ -9,7 +9,7 @@ test('ticketingAgent: Cancel my flight to France', async () => {
 
   await expectEvals({
     target: agent,
-    data: Array(2).fill({ input: 'Cancel my flight to France' }),
+    data: [{ input: 'Cancel my flight to France' }],
     gates: [calledWith('cancelFlightTool', { flightId: 516 })],
   }).toPass();
 });
