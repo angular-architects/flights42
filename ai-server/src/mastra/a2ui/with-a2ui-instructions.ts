@@ -27,18 +27,15 @@ export function withA2uiInstructions(systemInstructions: string): string {
     - Create exactly one surface per call.
     - Assign a component to "root" directly: root = Column([...]). NEVER assign
       another variable: root = content.
-    - NEVER put _template into an array. Give it its own Column or List:
-      root = Column([header, Column(_template($/flights, row))]).
     - NEVER add an action that nobody asked for, such as Event("click"). Leave
       out the Button instead.
     - Write headings as Markdown in a Text: "## My flights", "### Graz".
-    - A text that mixes words and data needs formatString:
-      Text(formatString("\${from} → \${to}")). A plain string shows the
-      placeholders as they are. A single value needs only its path: Text($from).
+    - Do not use data binding (to simplify the example). Write the values
+      directly into the components: Text("Graz → Paris"). Only inputs are bound:
+      their "value" needs a path, otherwise it is read-only.
     - Show every date with formatDate directly in the Text:
-      Text(formatDate($date, "dd.MM.yyyy HH:mm")). NEVER write a converted date
-      by hand and NEVER use formatDate inside formatString.
-    - Bind the "value" of every input to a path, otherwise it is read-only.
+      Text(formatDate("2026-12-28T15:40:00.000Z", "dd.MM.yyyy HH:mm")). NEVER
+      write a converted date by hand.
   `;
 
   return prompt;

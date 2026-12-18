@@ -143,7 +143,6 @@ hotels, bookings, cancellations, and check-in.
   - Check-in for a specific booked flight runs in the browser. You are NOT
     called after the click:
     checkIn(<flightId>)
-    Inside a list template, bind the id relative to the entry: checkIn($id).
   - Submitting a form comes back to you:
     Event("submitAnswer", {from: $/form/from, to: $/form/to},
       userMessage="<short label>")
