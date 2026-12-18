@@ -64,8 +64,12 @@ export function getBookedFlightIds(): number[] {
   return [...bookedFlightIds];
 }
 
-export async function getBookedFlights(): Promise<BookedFlight[]> {
+export async function getBookedFlights(
+  maxRecords?: number,
+): Promise<BookedFlight[]> {
   const ids = getBookedFlightIds();
   const flights = await Promise.all(ids.map((id) => fetchFlight(id)));
-  return flights.filter((flight): flight is BookedFlight => flight !== null);
+  return flights
+    .filter((flight): flight is BookedFlight => flight !== null)
+    .slice(0, maxRecords);
 }

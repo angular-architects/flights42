@@ -22,8 +22,8 @@ export const findBookedFlightsTool = createTool({
   //       (see flightSchema above)
   outputSchema: z.any(),
   execute: async () => {
-    // TODO: Call await getBookedFlights() to get flights
-    // TODO: Return at most maxRecords flights
+    // TODO: Call await getBookedFlights(...) with maxRecords
+    //       and return the flights
     return {
       flights: [],
     };
