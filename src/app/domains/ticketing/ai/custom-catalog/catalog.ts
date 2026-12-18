@@ -1,7 +1,4 @@
-import {
-  createGenerativeUI,
-  standardUI,
-} from '@copilotkit/angular/generative-ui';
+import { createGenerativeUI } from '@copilotkit/angular/generative-ui';
 import { TICKETING_CATALOG_ID } from '@flights42/a2ui-catalog/catalog-id';
 import {
   checkInDescription,
@@ -11,22 +8,13 @@ import {
   ticketWidgetDescription,
   ticketWidgetSchema,
 } from '@flights42/a2ui-catalog/ticket-widget-schema';
-import { z } from 'zod';
 
-import { BasicText } from './text/basic-text';
+import { basicUI } from '../../../shared/util-copilotkit/basic-catalog/basic-ui';
 import { TicketWidget } from './ticket/ticket-widget';
-
-const basicTextSchema = z.object({
-  text: z.coerce.string().default(''),
-  variant: z.enum(['body', 'caption']).optional(),
-  weight: z.number().optional(),
-});
-
-const basicTextDescription = 'Displays Markdown text.';
 
 export const ticketingUI = createGenerativeUI({
   id: TICKETING_CATALOG_ID,
-  extends: [standardUI.omit(['Text'])],
+  extends: [basicUI],
   functions: {
     checkIn: {
       parameters: checkInSchema,
@@ -34,12 +22,6 @@ export const ticketingUI = createGenerativeUI({
     },
   },
   components: {
-    // Currently, CopilotKit's Text only renders inline Markdown, no headings.
-    Text: {
-      props: basicTextSchema,
-      description: basicTextDescription,
-      component: BasicText,
-    },
     TicketWidget: {
       props: ticketWidgetSchema,
       description: ticketWidgetDescription,

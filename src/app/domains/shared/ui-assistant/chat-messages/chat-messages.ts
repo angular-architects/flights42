@@ -9,7 +9,7 @@ import {
 } from '@copilotkit/angular';
 import { MarkdownComponent } from 'ngx-markdown';
 
-const RENDER_A2UI_TOOL_NAME = 'render_a2ui';
+const SKIPPED_TOOLS = ['render_a2ui'];
 
 type ActivityMessage = Extract<Message, { role: 'activity' }>;
 type AssistantMessage = Extract<Message, { role: 'assistant' }>;
@@ -29,10 +29,6 @@ interface InterruptMetadata {
   };
 }
 
-interface TextPart {
-  text: string;
-}
-
 interface InterruptOption {
   label: string;
   payload: Record<string, unknown>;
@@ -49,17 +45,12 @@ const DEFAULT_INTERRUPT_OPTIONS: InterruptOption[] = [
   { label: 'Decline', payload: { approved: false } },
 ];
 
-interface ChatActivityView {
-  message: ActivityMessage;
-  isSurface: boolean;
-}
-
 interface ChatMessageView {
   id: string;
   variant: 'user' | 'assistant';
   avatar: string;
   text: string;
-  activity: ChatActivityView | null;
+  activity: ActivityMessage | null;
   toolCalls: ChatToolCallView[];
 }
 
@@ -110,18 +101,13 @@ function toMessageViews(messages: Message[]): ChatMessageView[] {
     id: message.id,
     variant: message.role === 'user' ? 'user' : 'assistant',
     avatar: message.role === 'user' ? '💬' : '🤖',
-    text: toMessageText(message),
-    activity: getActivity(message),
+    text:
+      message.role === 'assistant' || message.role === 'user'
+        ? ((message.content as string) ?? '')
+        : '',
+    activity: message.role === 'activity' ? message : null,
     toolCalls: toToolCallViews(message),
   }));
-}
-
-function getActivity(message: Message): ChatActivityView | null {
-  if (message.role !== 'activity') {
-    return null;
-  }
-
-  return { message, isSurface: message.activityType === 'standard-ui' };
 }
 
 function toToolCallViews(message: Message): ChatToolCallView[] {
@@ -130,28 +116,11 @@ function toToolCallViews(message: Message): ChatToolCallView[] {
   }
 
   return (message.toolCalls ?? [])
-    .filter((toolCall) => toolCall.function.name !== RENDER_A2UI_TOOL_NAME)
+    .filter((toolCall) => !SKIPPED_TOOLS.includes(toolCall.function.name))
     .map((toolCall) => ({
       id: toolCall.id,
       message: { ...message, toolCalls: [toolCall] },
     }));
-}
-
-function toMessageText(message: Message): string {
-  const content =
-    message.role === 'assistant' || message.role === 'user'
-      ? (message.content ?? '')
-      : '';
-
-  if (typeof content === 'string') {
-    return content;
-  }
-
-  return content
-    .filter((part) => part.type === 'text')
-    .map((part) => (part as TextPart).text)
-    .join(' ')
-    .trim();
 }
 
 function toInterruptModels(
