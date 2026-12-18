@@ -4,43 +4,21 @@ import { LibSQLStore } from '@mastra/libsql';
 import { PinoLogger } from '@mastra/loggers';
 import { Observability, SensitiveDataFilter } from '@mastra/observability';
 
-import { checkinAgent } from './agents/checkin-agent.js';
-import { dashboardAgent } from './agents/dashboard-agent.js';
-import { hotelAgent } from './agents/hotel-agent.js';
-import { packageAgent } from './agents/package-agent.js';
-import { planningAgent } from './agents/planning-agent.js';
-import { reportingAgent } from './agents/reporting-agent.js';
 import { ticketingAgent } from './agents/ticketing-agent.js';
-import { travelPlannerAgent } from './agents/travel-planner-agent.js';
-import { travelRefinementAgent } from './agents/travel-refinement-agent.js';
-import { agUiRouteHandler } from './routes/ag-ui-route.js';
 import {
   bookFlightHandler,
   cancelFlightHandler,
   listBookingsHandler,
 } from './routes/bookings-route.js';
-import { getChartHandler } from './routes/charts-route.js';
-import { dashboardAgUiRouteHandler } from './routes/dashboard-ag-ui-route.js';
-import { getDashboardImageHandler } from './routes/images-route.js';
 import { getInfoHandler } from './routes/info-route.js';
 import { simpleAgUiRouteHandler } from './routes/simple-ag-ui-route.js';
 import { answerScorer } from './scorers/answer-scorer.js';
 import { SpansOnlyExporter } from './spans-only-exporter.js';
-import { packageTourWorkflow } from './workflows/package-tour-workflow.js';
 
 export const mastra = new Mastra({
   agents: {
     ticketingAgent,
-    planningAgent,
-    packageAgent,
-    hotelAgent,
-    travelPlannerAgent,
-    travelRefinementAgent,
-    reportingAgent,
-    checkinAgent,
-    dashboardAgent,
   },
-  workflows: { packageTourWorkflow },
   scorers: { answerScorer },
   storage: new LibSQLStore({
     id: 'flights42-storage',
@@ -78,17 +56,9 @@ export const mastra = new Mastra({
         method: 'GET',
         handler: getInfoHandler,
       }),
-      registerApiRoute('/ag-ui/dashboardAgent', {
-        method: 'POST',
-        handler: dashboardAgUiRouteHandler,
-      }),
       registerApiRoute('/ag-ui/ticketingAgent', {
         method: 'POST',
         handler: simpleAgUiRouteHandler,
-      }),
-      registerApiRoute('/ag-ui/:agentId', {
-        method: 'POST',
-        handler: agUiRouteHandler,
       }),
       registerApiRoute('/bookings', {
         method: 'GET',
@@ -101,14 +71,6 @@ export const mastra = new Mastra({
       registerApiRoute('/bookings/:flightId', {
         method: 'DELETE',
         handler: cancelFlightHandler,
-      }),
-      registerApiRoute('/charts/:id', {
-        method: 'GET',
-        handler: getChartHandler,
-      }),
-      registerApiRoute('/images/:category/:filename', {
-        method: 'GET',
-        handler: getDashboardImageHandler,
       }),
     ],
   },
