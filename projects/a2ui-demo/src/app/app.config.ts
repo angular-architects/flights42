@@ -1,4 +1,4 @@
-import { provideA2Ui, provideMarkdownRenderer } from '@a2ui/angular/v0_9';
+import { provideA2UI, provideMarkdownRenderer } from '@a2ui/angular';
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -10,7 +10,7 @@ import { customCatalog } from './custom-catalog/custom-catalog';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideA2Ui({ catalogs: [customCatalog] }),
+    provideA2UI({ catalogs: [customCatalog] }),
     provideMarkdownRenderer(async (markdown) =>
       marked.parse(String(markdown ?? '')),
     ),

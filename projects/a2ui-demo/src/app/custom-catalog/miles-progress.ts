@@ -1,22 +1,14 @@
-import type { AngularComponentImplementation } from '@a2ui/angular/v0_9';
+import { CatalogComponent } from '@a2ui/angular';
+import type { ComponentApi } from '@a2ui/web_core';
 import { DecimalPipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 
 import {
   calcNextThreshold,
   calcProgressPercent,
   calcRemainingMiles,
 } from './miles-calc';
-import {
-  initialContext,
-  MilesProgressContext,
-  milesProgressSchema,
-} from './miles-progress-context';
+import type { Passenger } from './miles-progress-api';
 
 @Component({
   selector: 'app-miles-progress',
@@ -37,13 +29,10 @@ import {
   `,
   styleUrl: './miles-progress.css',
 })
-export class MilesProgress {
-  readonly props = input<MilesProgressContext>(initialContext);
-  readonly surfaceId = input.required<string>();
-  readonly componentId = input.required<string>();
-  readonly dataContextPath = input('/');
-
-  protected readonly passenger = computed(() => this.props().passenger.value());
+export class MilesProgress extends CatalogComponent<ComponentApi> {
+  protected readonly passenger = computed<Passenger>(() =>
+    this.props()['passenger'].value(),
+  );
   protected readonly nextThreshold = computed(() =>
     calcNextThreshold(this.passenger().bonusMiles),
   );
@@ -54,9 +43,3 @@ export class MilesProgress {
     calcProgressPercent(this.nextThreshold(), this.passenger().bonusMiles),
   );
 }
-
-export const milesProgressEntry = {
-  name: 'MilesProgress',
-  component: MilesProgress,
-  schema: milesProgressSchema as unknown,
-} as unknown as AngularComponentImplementation;
