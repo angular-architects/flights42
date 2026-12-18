@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { createScorer } from '@mastra/core/evals';
 import { getUserMessageFromRunInput } from '@mastra/evals/scorers/utils';
 
@@ -15,10 +14,18 @@ export const answerScorer = createScorer({
 }).generateScore({
   description: 'Score the answer against the expected answer',
   createPrompt: (context) => {
-    // TODO: Return a prompt that lets the judge compare the agent's answer
-    //       (context.run.output) with the expected one (context.run.groundTruth)
-    //       - getUserMessageFromRunInput(context.run.input) returns the question
-    //       - ask for the score 1 if the answer matches, otherwise 0
-    return `not implemented`;
+    const question = getUserMessageFromRunInput(context.run.input);
+    const answer = JSON.stringify(context.run.output);
+
+    return `
+      The assistant answers by calling tools, so its answer consists
+      of its text, its tool calls and their results.
+
+      Question: ${question}
+      Expected answer: ${context.run.groundTruth}
+      Answer: ${answer}
+
+      Score 1 if the answer matches the expected answer, otherwise 0.
+    `;
   },
 });

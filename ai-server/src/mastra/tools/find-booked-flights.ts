@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 
@@ -16,16 +15,17 @@ export const findBookedFlightsTool = createTool({
   id: 'findBookedFlights',
   description:
     'Returns the flights that are already booked by the current passenger.',
-  // TODO: add the parameter maxRecords (number > 0) including a description
-  inputSchema: z.object({}),
-  // TODO: declare the output as an object with a flights array
-  //       (see flightSchema above)
-  outputSchema: z.any(),
-  execute: async () => {
-    // TODO: Call await getBookedFlights(...) with maxRecords
-    //       and return the flights
-    return {
-      flights: [],
-    };
+  inputSchema: z.object({
+    maxRecords: z
+      .number()
+      .positive()
+      .describe('The maximum number of flights to return.'),
+  }),
+  outputSchema: z.object({
+    flights: z.array(flightSchema),
+  }),
+  execute: async (input) => {
+    const flights = await getBookedFlights(input.maxRecords);
+    return { flights };
   },
 });
