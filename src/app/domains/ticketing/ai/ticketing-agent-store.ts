@@ -10,13 +10,14 @@ import { flightWidget } from '../ui/flight-widget';
 import { hotelWidget } from '../ui/hotel-widget';
 import { bookFlightActionCard } from './action-cards/book-flight-action-card';
 import { cancelFlightActionCard } from './action-cards/cancel-flight-action-card';
-import { TICKETING_AGENT_ID } from './agent-ids';
 import { checkInTool } from './tools/check-in.tool';
 import { displayFlightDetailTool } from './tools/display-flight-detail.tool';
 import { findFlightsTool } from './tools/find-flights.tool';
 import { getCurrentBasketTool } from './tools/get-current-basket.tool';
 import { getLoadedFlightsTool } from './tools/get-loaded-flights.tool';
 import { toggleFlightSelectionTool } from './tools/toggle-flight-selection.tool';
+
+const AGENT_ID = 'ticketingAgent';
 
 const widgets = USE_MCP
   ? [messageWidget, flightWidget]
@@ -28,8 +29,8 @@ const actionCards = USE_ACTION_CARDS
 
 export function injectTicketingAgentStore() {
   initAgentStore({
-    agentId: TICKETING_AGENT_ID,
-    url: inject(ConfigService).agUiUrlFor(TICKETING_AGENT_ID),
+    agentId: AGENT_ID,
+    url: inject(ConfigService).agUiUrlFor(AGENT_ID),
     useServerMemory: true,
     frontendTools: [
       findFlightsTool,
@@ -43,5 +44,5 @@ export function injectTicketingAgentStore() {
     components: [...widgets, destinationInfoCard],
   });
 
-  return injectAgentStore(TICKETING_AGENT_ID);
+  return injectAgentStore(AGENT_ID);
 }

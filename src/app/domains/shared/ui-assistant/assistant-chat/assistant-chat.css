@@ -165,7 +165,7 @@
 
 :host ::ng-deep .msg {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
 }
@@ -199,43 +199,25 @@
   color: var(--text);
 }
 
-/* A2UI surfaces in the chat: theme the built-in Card & Button so they match
- * our native ".card" and outline ".btn" look. Paddings, radii and the card
- * shadow go through the exposed CSS variables; the card chrome and the outline
- * button need selectors, because their variables are shared with inputs. */
+/* A2UI surfaces in the chat: match our native ".card" and outline ".btn". */
 :host ::ng-deep .bubble.bubble--a2ui {
   width: 95%;
   font-family: var(--font-family);
-
-  --a2ui-card-padding: 0.9rem 1rem;
-  --a2ui-card-shadow: none;
-  --a2ui-font-family-title: var(--font-family);
-
-  --a2ui-button-border-radius: var(--border-radius);
-  --a2ui-button-padding: 6px 16px;
 }
 
-:host ::ng-deep .bubble--a2ui copilot-a2ui-button .button {
-  margin: 0;
-  border: 1px solid var(--color-primary);
-  background: transparent;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
+:host ::ng-deep .bubble--a2ui [copilotgenerativeuicard] {
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 12px !important;
+  background: var(--color-white) !important;
 }
 
-:host ::ng-deep .bubble--a2ui copilot-a2ui-button .button:hover {
-  background: rgba(92, 68, 228, 0.06);
-}
-
-/* Cards fill the row: equal width (flex) and equal height (Row stretches by
- * default, and the Card host is the card box). */
-:host ::ng-deep .bubble--a2ui copilot-a2ui-card {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-  border: 0.5px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  background: var(--color-white);
+:host ::ng-deep .bubble--a2ui [copilotgenerativeuibutton] {
+  align-self: flex-start;
+  border: 1px solid var(--color-primary) !important;
+  border-radius: var(--border-radius) !important;
+  background: transparent !important;
+  color: var(--color-primary) !important;
+  font-weight: var(--font-weight-bold) !important;
 }
 
 :host ::ng-deep .meta {

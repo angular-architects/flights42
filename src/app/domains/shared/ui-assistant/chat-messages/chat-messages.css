@@ -18,18 +18,27 @@
   margin: 0;
 }
 
-copilot-render-tool-calls ::ng-deep copilot-default-tool-renderer {
+.bubble--tool,
+.bubble--tool ::ng-deep copilot-default-tool-renderer * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.bubble--tool ::ng-deep .cpk-default-tool-call {
   margin: 0;
   padding: 0;
 }
 
-copilot-render-tool-calls ::ng-deep .tool-card {
-  border: 0;
-  background: inherit;
+.bubble--tool ::ng-deep .cpk-default-tool-call-card {
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: none;
+  padding: 10px;
 }
 
-copilot-render-tool-calls ::ng-deep .tool-summary {
-  padding: 0;
+.bubble--tool ::ng-deep copilot-default-tool-renderer button:hover {
+  background: transparent;
 }
 
 .tool-call {

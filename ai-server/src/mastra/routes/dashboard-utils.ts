@@ -1,4 +1,4 @@
-import { A2UI_OPERATIONS_KEY, A2UIMiddleware } from '@ag-ui/a2ui-middleware';
+import { A2UI_OPERATIONS_KEY } from '@ag-ui/a2ui-middleware';
 import {
   type BaseEvent,
   EventType,
@@ -58,7 +58,7 @@ export function createDashboardAgent(
     threadId: input.threadId,
     initialMessages: input.messages,
     initialState: input.state,
-  }).use(new A2UIMiddleware({ a2uiToolNames: [] }));
+  });
 }
 
 export function isCacheable(input: RunAgentInput): boolean {

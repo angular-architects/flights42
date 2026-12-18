@@ -3,15 +3,18 @@ import { injectAgentStore } from '@copilotkit/angular';
 
 import { ConfigService } from '../../shared/util-common/config-service';
 import { initAgentStore } from '../../shared/util-copilotkit/init-agent-store';
-import { fillCheckinFormClientTool } from './fill-checkin-form.tool';
+import { TicketInfo } from '../data/ticket-info';
+import { createFillCheckinFormTool } from './fill-checkin-form.tool';
 
 const AGENT_ID = 'checkinAgent';
 
-export function injectCheckinAgentStore() {
+export function injectCheckinAgentStore(
+  onExtracted: (ticket: TicketInfo) => void,
+) {
   initAgentStore({
     agentId: AGENT_ID,
     url: inject(ConfigService).agUiUrlFor(AGENT_ID),
-    frontendTools: [fillCheckinFormClientTool],
+    frontendTools: [createFillCheckinFormTool(onExtracted)],
   });
 
   return injectAgentStore(AGENT_ID);

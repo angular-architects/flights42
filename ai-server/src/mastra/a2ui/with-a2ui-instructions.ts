@@ -1,20 +1,41 @@
-import { DEFAULT_GENERATION_GUIDELINES } from '@ag-ui/a2ui-toolkit';
+import { ticketingFormat } from './a2ui-format.js';
+import { RENDER_A2UI_TOOL_NAME } from './validate-and-build-surface.js';
 
-import { customComponentsSection } from './a2ui-prompt-sections.js';
+const promptGenerator = ticketingFormat.promptGenerator;
+const expressRules = promptGenerator.generateBaseRules();
+const catalogInstructions = promptGenerator.generateCatalogInstructions();
 
 export function withA2uiInstructions(systemInstructions: string): string {
-  // Alternative: read the custom catalog the client sends as AG-UI context.
+  // Alternative: let the client send its catalog in forwardedProps.
   // Drawback: the client controls this prompt part (prompt injection).
-  // const context = requestContext.get('ag-ui').context;
-  // const catalogEntry = context.find((entry) => entry.description.startsWith('A2UI catalog capabilities'));
-  // const customComponentsSection = `## Custom Components\n${catalogEntry.value}`;
 
   const prompt = `
     ${systemInstructions}
 
-    ${DEFAULT_GENERATION_GUIDELINES}
+    ## A2UI Protocol Instructions
 
-    ${customComponentsSection}
+    ${expressRules}
+
+    ${catalogInstructions}
+
+    ### Additional rules
+
+    These rules win over the ones above:
+
+    - Pass the program as the "express" argument of ${RENDER_A2UI_TOOL_NAME}.
+      NEVER write it as text.
+    - Create exactly one surface per call.
+    - Assign a component to "root" directly: root = Column([...]). NEVER assign
+      another variable: root = content.
+    - NEVER add an action that nobody asked for, such as Event("click"). Leave
+      out the Button instead.
+    - Write headings as Markdown in a Text: "## My flights", "### Graz".
+    - Do not use data binding (to simplify the example). Write the values
+      directly into the components: Text("Graz → Paris"). Only inputs are bound:
+      their "value" needs a path, otherwise it is read-only.
+    - Show every date with formatDate directly in the Text:
+      Text(formatDate("2026-12-28T15:40:00.000Z", "dd.MM.yyyy HH:mm")). NEVER
+      write a converted date by hand.
   `;
 
   return prompt;

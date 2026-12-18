@@ -77,10 +77,8 @@
             <span class="tool-details-name">{{ toolCall.name }}</span>
             <span class="tool-details-status">{{ toolCall.status }}</span>
           </div>
-          @if (formatToolArgs(toolCall.args); as argsText) {
-            @if (argsText.length > 0) {
-              <pre class="tool-details-args">{{ argsText }}</pre>
-            }
+          @if (toolCall.argsText) {
+            <pre class="tool-details-args">{{ toolCall.argsText }}</pre>
           }
         </li>
       }

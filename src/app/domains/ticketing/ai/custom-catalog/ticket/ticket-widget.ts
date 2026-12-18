@@ -10,7 +10,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { type TicketWidgetProps } from '@flights42/a2ui-catalog/ticket-widget-schema';
+import { type Ticket } from '@flights42/a2ui-catalog/ticket-widget-schema';
 import { subMinutes } from 'date-fns';
 
 import { TicketBarcode } from './ticket-barcode';
@@ -25,7 +25,7 @@ import { TicketQr } from './ticket-qr';
   styleUrl: './ticket-widget.css',
 })
 export class TicketWidget implements AfterViewInit {
-  readonly props = input.required<TicketWidgetProps>();
+  readonly ticket = input.required<Ticket>();
 
   private readonly hostEl = inject(ElementRef<HTMLElement>);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -42,7 +42,7 @@ export class TicketWidget implements AfterViewInit {
   protected readonly gate = 'B7';
   protected readonly seat = '14A';
 
-  protected readonly flight = computed(() => this.props().ticket);
+  protected readonly flight = computed(() => this.ticket());
   protected readonly flightId = computed(() => this.flight()?.id ?? '');
   protected readonly from = computed(() => this.flight()?.from ?? '');
   protected readonly to = computed(() => this.flight()?.to ?? '');

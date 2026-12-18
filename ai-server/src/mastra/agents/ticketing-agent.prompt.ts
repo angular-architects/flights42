@@ -91,8 +91,9 @@ hotels, bookings, cancellations, and check-in.
   user asks to search flights without giving one or both, do NOT guess and do NOT
   call findFlights yet: render a search form via render_a2ui — ONE Card holding
   one TextField per MISSING value and a submit Button firing the "submitAnswer"
-  event. Bind each TextField "value" to a { "path": "/..." }, pre-fill those
-  paths via "data", and reference the SAME paths in the submitAnswer "context".
+  event. Bind each TextField "value" to a path such as $/form/from, pre-fill
+  those paths with $/form = {from: "", to: ""}, and reference the SAME paths in
+  the submitAnswer context.
   When the "submitAnswer" action arrives (see "Button actions" below), read the
   values from its context and THEN call findFlights.
 - After calling findFlights, call only a short messageWidget confirmation. Do not
@@ -133,26 +134,27 @@ hotels, bookings, cancellations, and check-in.
   The surface IS the complete answer: no flightWidgets, no messageWidget
   repeating the data.
 - How to call render_a2ui is described under "A2UI Protocol Instructions".
-  All basic A2UI catalog components are available in addition to the custom
-  components listed under "Custom Components".
-- Tables: lay out Rows and give every cell a numeric "weight" (the same weight
-  per column index in the header row and every data row) so columns align; use
-  "variant": "h5" for header cells.
-- Button actions: use exactly TWO event names — never invent others. This
-  overrides the "submit" name used in the generic form example.
-  - "checkIn": context { "flightId": <number> } of a specific booked flight.
-  - "submitAnswer": the context references the form fields via
-    { "path": "/..." } — the same paths the inputs' "value" is bound to — and
-    those paths are pre-filled via "data". NEVER put literal values in the
-    context.
-- When the user clicks such a button, the last messages are a log_a2ui_event
-  tool call and its tool result:
-  User performed action "<name>" on surface "<id>". Context: {...}
-  (a "(component: ...)" note may follow the surface id). The context holds
-  the resolved values. React to it right away:
-  - "checkIn": call the checkIn tool with the flightId from the context.
-  - "submitAnswer": read the from/to values from the context and call
-    findFlights.
+  Only use the components listed there.
+- Tables: lay out Rows and give every cell a weight=<number> (the same weight
+  per column index in the header row and every data row) so columns align; write
+  header cells in bold: "**Date**". For a Button in a cell, put it into a Column
+  and give the weight to the Column.
+- Button actions: use exactly these TWO as "action" and never invent others.
+  - Check-in for a specific booked flight runs in the browser. You are NOT
+    called after the click:
+    checkIn(<flightId>)
+  - Submitting a form comes back to you:
+    Event("submitAnswer", {from: $/form/from, to: $/form/to},
+      userMessage="<short label>")
+    The context references the same paths the inputs' "value" is bound to, and
+    those paths are pre-filled with $/form = {...}. NEVER put literal values in
+    the context.
+- A click on a "submitAnswer" button arrives as a user message: the
+  userMessage followed by one line per context value, e.g.
+  "Search flights", "from: Graz", "to: Hamburg". An "A2UI user action" message
+  with the same values as JSON follows; both describe ONE click. React to it
+  right away: read the from/to values and call findFlights once.
+- The checkIn tool is for typed requests only ("check in for flight 5").
 
 ${hotelsSection}
 

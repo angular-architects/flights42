@@ -11,7 +11,6 @@ import { readBackgroundTaskProgress } from '../../../shared/util-copilotkit/acti
 import { injectWidgetToolNames } from '../../../shared/util-copilotkit/widget-tool-names';
 import {
   buildPipeline,
-  formatToolArgsValue,
   type PipelineStep,
   selectBackgroundTask,
   selectServiceCalls,
@@ -68,9 +67,5 @@ export class TravelWorkflowProgress {
 
   protected toggleToolDetails(): void {
     this.showToolDetails.update((value) => !value);
-  }
-
-  protected formatToolArgs(args: unknown): string | null {
-    return formatToolArgsValue(args);
   }
 }

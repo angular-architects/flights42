@@ -1,8 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { CopilotKit, injectAgentStore } from '@copilotkit/angular';
+import { CopilotKit } from '@copilotkit/angular';
 
 import { sendDeveloperMessage } from '../../../shared/util-copilotkit/agent-store-helper';
-import { TICKETING_AGENT_ID } from '../agent-ids';
 import { TicketingChatService } from '../ticketing-chat-service';
 import { Plan, PlanStep } from './plan-model';
 
@@ -10,12 +9,15 @@ import { Plan, PlanStep } from './plan-model';
 export class PlanHandoff {
   private readonly copilotKit = inject(CopilotKit);
   private readonly ticketingChat = inject(TicketingChatService);
-  private readonly executionStore = injectAgentStore(TICKETING_AGENT_ID);
 
   async execute(plan: Plan): Promise<void> {
     this.ticketingChat.setMode('execution');
     const message = buildExecutionMessage(plan.steps);
-    await sendDeveloperMessage(this.copilotKit, this.executionStore, message);
+    await sendDeveloperMessage(
+      this.copilotKit,
+      this.ticketingChat.executionStore,
+      message,
+    );
   }
 }
 

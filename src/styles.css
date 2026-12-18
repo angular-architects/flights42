@@ -649,82 +649,6 @@ input[type='button']:disabled {
   width: 48px;
 }
 
-/* Message widget (first/root text in showComponents Column): no vertical spacing */
-app-widget-container
-  copilot-a2ui-surface
-  > copilot-a2ui-column
-  > section.a2ui-column
-  > copilot-a2ui-text:first-child
-  > section.a2ui-text-body {
-  padding-block: 0 !important;
-  margin-block: 0 !important;
-  font-size: var(--font-size-sm) !important;
-  line-height: 1.35 !important;
-}
-
-app-widget-container
-  copilot-a2ui-surface
-  > copilot-a2ui-column
-  > section.a2ui-column
-  > copilot-a2ui-text:first-child
-  > section.a2ui-text-body
-  > p {
-  margin: 0 !important;
-  padding-block: 0 !important;
-  font-size: var(--font-size-sm) !important;
-  line-height: 1.35 !important;
-}
-
-/* Backward compatibility for older single-component surfaces. */
-app-widget-container copilot-a2ui-surface > copilot-a2ui-text p {
-  margin: 0 !important;
-  padding-block: 0 !important;
-}
-
-/* A2UI v0.9 fallback: text hint styles are not always applied reliably. */
-app-widget-container copilot-a2ui-surface copilot-a2ui-text h2 {
-  font-size: 1.1rem !important;
-  font-weight: 700 !important;
-  line-height: 1.3 !important;
-  margin: 0 !important;
-}
-
-app-widget-container copilot-a2ui-surface copilot-a2ui-card h3 {
-  font-size: 1.42rem !important;
-  font-weight: 700 !important;
-  line-height: 1.26 !important;
-  margin: 0 !important;
-}
-
-app-widget-container copilot-a2ui-surface copilot-a2ui-card h5 {
-  font-size: 1rem !important;
-  font-weight: 500 !important;
-  line-height: 1.3 !important;
-  margin: 0 !important;
-}
-
-app-widget-container copilot-a2ui-surface copilot-a2ui-card p {
-  margin: 0 !important;
-}
-
-app-widget-container
-  copilot-a2ui-surface
-  copilot-a2ui-card
-  copilot-a2ui-divider
-  hr {
-  margin: 0.14rem 0 !important;
-}
-
-app-widget-container
-  copilot-a2ui-surface
-  copilot-a2ui-card
-  copilot-a2ui-button
-  p {
-  color: #fff !important;
-  font-weight: 700 !important;
-  margin: 0 !important;
-}
-
 .tooltip {
   background: var(--color-white);
   border: 1px solid var(--color-black);
@@ -765,47 +689,6 @@ app-widget-container
 
 .tooltip :last-child {
   margin-bottom: 0;
-}
-
-.a2ui-md-p {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.34;
-  color: #1f2430;
-}
-
-.a2ui-md-h1,
-.a2ui-md-h2,
-.a2ui-md-h3,
-.a2ui-md-h4,
-.a2ui-md-h5 {
-  margin: 0;
-  line-height: 1.2;
-  color: #1f2430;
-}
-
-.a2ui-md-h4 {
-  font-size: 1.08rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.a2ui-md-h5 {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.a2ui-md-em {
-  color: #5f636f;
-  font-style: italic;
-  font-size: 0.96rem;
-  line-height: 1.3;
-}
-
-a2ui-button .a2ui-md-p {
-  color: #fff;
-  font-weight: 700;
 }
 
 .validation-errors {
@@ -905,15 +788,15 @@ app-checkin-page #confirmation button:first-child:hover {
   background: color-mix(in srgb, var(--color-primary) 85%, black);
 }
 
-app-checkin-page .reactive-form {
+app-checkin-page .passenger-fields {
   display: grid;
   gap: 16px;
   grid-template-columns: 1fr 1fr;
   margin-bottom: 20px;
 }
 
-app-checkin-page .reactive-form > div:nth-child(3),
-app-checkin-page .reactive-form > fieldset {
+app-checkin-page .passenger-fields > div:nth-child(3),
+app-checkin-page .passenger-fields > fieldset {
   grid-column: 1 / -1;
 }
 
@@ -1322,237 +1205,26 @@ legend {
   margin-bottom: 0;
 }
 
-/* A2UI theme: customize built-in Card & Button via exposed CSS variables
- * so we don't fight Angular view-encapsulation specificity. */
-app-widget-container {
-  --a2ui-card-padding: 0.9rem 1rem;
-  --a2ui-card-border: 1px solid #dbe3ff;
-  --a2ui-card-border-radius: 1rem;
-  --a2ui-card-background: #ffffff;
-  --a2ui-card-box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
-  --a2ui-card-margin: 0;
-
-  --a2ui-button-padding: 0.3rem 1rem;
-  --a2ui-button-border-radius: 9999px;
-  --a2ui-button-border: none;
-  --a2ui-button-background: #7476bf;
-  --a2ui-button-box-shadow: 0 3px 8px rgba(73, 76, 148, 0.28);
-  --a2ui-button-font-weight: 600;
-  --a2ui-button-margin: 0.4rem 0 0 0;
-
-  --a2ui-color-on-secondary: #ffffff;
+/* The activity renderer wraps each surface in a framed card; the app brings
+ * its own frames (chat bubble, dashboard grid). */
+copilot-generative-ui-chat-card {
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-/* Keep the card visually compact in the chat bubble */
-app-widget-container .a2ui-card {
-  display: grid;
-  gap: 0.45rem;
-  width: 250px;
-  box-sizing: border-box;
+.a2ui-surface {
+  --a2ui-color-accent: var(--color-primary);
+  --a2ui-color-focus: var(--color-primary);
 }
 
-/* Button hover + forced white label (overrides default on-secondary color) */
-app-widget-container .a2ui-button {
-  color: #ffffff;
-  line-height: 1.15;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease-out,
-    box-shadow 120ms ease-out;
+/* Share the width of a row by weight, independent of the content. */
+.a2ui-surface [copilotgenerativeuirow] > [style*='flex-grow'],
+.a2ui-surface [copilotgenerativeuirow] > [copilotgenerativeuiimage] > img {
+  flex-basis: 0;
+  min-width: 0;
 }
 
-app-widget-container .a2ui-button:hover {
-  background-color: #5f62b0;
-  box-shadow: 0 4px 10px rgba(73, 76, 148, 0.36);
-}
-
-app-widget-container .a2ui-button p,
-app-widget-container .a2ui-button .a2ui-md-p {
-  color: #ffffff !important;
-  font-weight: 600;
-  margin: 0;
-}
-
-.a2ui-column {
-  gap: 0.08rem;
-}
-
-/* showComponents root stack spacing (between sibling components) */
-app-widget-container
-  copilot-a2ui-surface
-  > copilot-a2ui-column
-  > section.a2ui-column {
-  gap: 0.6rem;
-}
-
-.a2ui-divider {
-  margin: 0.14rem 0;
-}
-
-.a2ui-textfield-element {
-  border: 1px solid #cbd5e1;
-  border-radius: 0.75rem;
-  padding: 0.7rem 0.85rem;
-  background: #ffffff;
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.a2ui-text-h1 {
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: #131722;
-}
-
-.a2ui-text-h2 {
-  font-size: 2.05rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #131722;
-  line-height: 1.12;
-}
-
-.a2ui-text-h3 {
-  font-size: 1.42rem;
-  font-weight: 700;
-  color: #131722;
-  line-height: 1.26;
-}
-
-.a2ui-text-h4 {
-  font-size: 1.04rem;
-  font-weight: 500;
-  color: #1e293b;
-  line-height: 1.3;
-}
-
-.a2ui-text-h5 {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #242936;
-  line-height: 1.3;
-}
-
-.a2ui-text-body {
-  font-size: 1rem;
-  line-height: 1.34;
-}
-
-.a2ui-text-caption {
-  font-size: 0.96rem;
-  color: #5f636f;
-  font-style: normal;
-  line-height: 1.3;
-}
-
-/* A2UI default theme tokens. The a2ui basic catalog used to inject them
- * (`injectBasicCatalogStyles`); CopilotKit's renderer reads the same tokens
- * but does not define them. */
-:where(:root) {
-  --a2ui-color-background: #eee;
-  --a2ui-color-on-background: #333;
-  --a2ui-color-surface: color-mix(
-    in oklab,
-    var(--a2ui-color-background) 85%,
-    white
-  );
-  --a2ui-color-on-surface: #333;
-  --a2ui-color-primary: #17e;
-  --a2ui-color-on-primary: #fff;
-  --a2ui-color-secondary: #ddd;
-  --a2ui-color-on-secondary: #333;
-
-  --a2ui-border-radius: 0.25rem;
-  --a2ui-color-border: #ccc;
-  --a2ui-border-width: 1px;
-  --a2ui-border: 1px solid var(--a2ui-color-border, #ccc);
-
-  --a2ui-font-family-title: inherit;
-  --a2ui-font-family-monospace: monospace;
-  --a2ui-color-input: #fff;
-  --a2ui-color-on-input: #333;
-
-  --a2ui-grid-base: 0.5rem;
-  --a2ui-spacing-xs: calc(var(--a2ui-spacing-s) / 2);
-  --a2ui-spacing-s: calc(var(--a2ui-spacing-m) / 2);
-  --a2ui-spacing-m: var(--a2ui-grid-base);
-  --a2ui-spacing-l: calc(var(--a2ui-spacing-m) * 2);
-  --a2ui-spacing-xl: calc(var(--a2ui-spacing-l) * 2);
-
-  --a2ui-font-size: 1rem;
-  --a2ui-font-scale: 1.2;
-  --a2ui-font-size-xs: calc(var(--a2ui-font-size-s) / var(--a2ui-font-scale));
-  --a2ui-font-size-s: calc(var(--a2ui-font-size-m) / var(--a2ui-font-scale));
-  --a2ui-font-size-m: var(--a2ui-font-size);
-  --a2ui-font-size-l: calc(var(--a2ui-font-size-m) * var(--a2ui-font-scale));
-  --a2ui-font-size-xl: calc(var(--a2ui-font-size-l) * var(--a2ui-font-scale));
-  --a2ui-font-size-2xl: calc(var(--a2ui-font-size-xl) * var(--a2ui-font-scale));
-
-  --a2ui-line-height-headings: 1.2;
-  --a2ui-line-height-body: 1.5;
-}
-
-/* CopilotKit's Text renders bare headings; give them the a2ui typography. */
-copilot-a2ui-text .text {
-  margin: 0;
-  color: var(--a2ui-color-on-background);
-}
-
-copilot-a2ui-text span.text {
-  font-size: var(--a2ui-font-size-m);
-  line-height: var(--a2ui-line-height-body);
-}
-
-copilot-a2ui-text h1.text,
-copilot-a2ui-text h2.text,
-copilot-a2ui-text h3.text,
-copilot-a2ui-text h4.text,
-copilot-a2ui-text h5.text {
-  font-family: var(--a2ui-font-family-title);
-  line-height: var(--a2ui-line-height-headings);
-}
-
-copilot-a2ui-text h1.text {
-  font-size: var(--a2ui-font-size-2xl);
-}
-
-copilot-a2ui-text h2.text {
-  font-size: var(--a2ui-font-size-xl);
-}
-
-copilot-a2ui-text h3.text {
-  font-size: var(--a2ui-font-size-l);
-}
-
-copilot-a2ui-text h4.text {
-  font-size: var(--a2ui-font-size-m);
-}
-
-copilot-a2ui-text h5.text {
-  font-size: var(--a2ui-font-size-s);
-}
-
-copilot-a2ui-text .caption {
-  font-size: var(--a2ui-font-size-xs);
-  font-style: italic;
-}
-
-copilot-a2ui-button {
-  color: var(--a2ui-color-on-secondary);
-}
-
-copilot-a2ui-button .button {
-  font-weight: normal;
-}
-
-copilot-a2ui-button .text {
-  color: inherit;
-}
-
-copilot-a2ui-image .image {
-  border-radius: var(--a2ui-image-border-radius, var(--a2ui-border-radius));
-}
-
-copilot-a2ui-text-field .label {
-  color: var(--a2ui-color-on-background);
+.a2ui-surface [copilotgenerativeuilist] {
+  padding: 0 !important;
 }

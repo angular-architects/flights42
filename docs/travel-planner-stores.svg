@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 770" width="1420" height="770" role="img" aria-labelledby="title desc">
+  <title id="title">Travel Planner: one store, two agents</title>
+  <desc id="desc">TravelPlannerPage uses TravelPlannerStore. The store owns the plan and both agent stores: one agent generates the plan, the other one edits it. The layering follows the reporting page.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; fill: #0f172a; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .heading { font-size: 28px; font-weight: 700; }
+      .sub { font-size: 16px; fill: #475569; }
+      .group { font-size: 13px; font-weight: 600; fill: #475569; }
+      .lane { fill: #eef2f7; }
+      .lane-label { font-size: 14px; font-weight: 600; fill: #475569; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .name { font-size: 16px; font-weight: 600; }
+      .caption { font-size: 13px; fill: #475569; }
+      .section { font-size: 12px; font-weight: 600; fill: #64748b; }
+      .member { font-size: 13px; }
+      .fn { font-size: 12px; font-weight: 600; }
+      .on-color { fill: #ffffff; }
+      .line { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .line-muted { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow-muted); }
+      .wire { stroke-dasharray: 5 5; }
+      .edge { font-size: 12px; fill: #334155; }
+      .middle { text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1420" height="770" rx="16" fill="#ffffff"/>
+
+  <text x="30" y="52" class="heading">Travel Planner: one store, two agents</text>
+  <text x="30" y="80" class="sub">TravelPlannerStore owns the plan. One agent generates it, the other one edits it.</text>
+
+  <text x="160" y="126" class="group">Reporting (the pattern)</text>
+  <text x="470" y="126" class="group">Travel Planner</text>
+
+  <rect x="30" y="138" width="1360" height="92" rx="12" class="lane"/>
+  <rect x="30" y="258" width="1360" height="200" rx="12" class="lane"/>
+  <rect x="30" y="486" width="1360" height="92" rx="12" class="lane"/>
+  <rect x="30" y="606" width="1360" height="92" rx="12" class="lane"/>
+
+  <text x="46" y="189" class="lane-label">Entry</text>
+  <text x="46" y="363" class="lane-label">Store</text>
+  <text x="46" y="537" class="lane-label">Agent store</text>
+  <text x="46" y="657" class="lane-label">AI server</text>
+
+  <g id="reporting">
+    <rect x="160" y="150" width="250" height="68" rx="10" class="card"/>
+    <text x="285" y="179" class="name middle">ReportingPage</text>
+    <text x="285" y="201" class="caption middle">renders the chart</text>
+
+    <rect x="160" y="270" width="250" height="176" rx="10" class="card"/>
+    <path d="M160 312 V280 A10 10 0 0 1 170 270 H400 A10 10 0 0 1 410 280 V312 Z" fill="#64748b"/>
+    <text x="176" y="297" class="name on-color">ReportingStore</text>
+    <text x="176" y="331" class="section">State</text>
+    <text x="176" y="350" class="member mono">message · chart</text>
+    <text x="176" y="368" class="member mono">isRunning · toolCalls</text>
+    <text x="176" y="393" class="section">Actions</text>
+    <text x="176" y="412" class="member mono">submit()</text>
+
+    <rect x="160" y="498" width="250" height="68" rx="10" class="card"/>
+    <text x="285" y="527" class="fn mono middle">injectReportingAgentStore()</text>
+    <text x="285" y="549" class="caption middle">reporting-agent-store.ts</text>
+
+    <rect x="160" y="618" width="250" height="68" rx="10" fill="#64748b"/>
+    <text x="285" y="657" class="name on-color middle">reportingAgent</text>
+
+    <path d="M285 218 V268" class="line-muted"/>
+    <path d="M285 446 V496" class="line-muted"/>
+    <path d="M285 566 V616" class="line-muted wire"/>
+  </g>
+
+  <path d="M440 112 V698" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g id="entry">
+    <rect x="470" y="150" width="280" height="68" rx="10" class="card"/>
+    <text x="610" y="179" class="name middle">TravelPlannerPage</text>
+    <text x="610" y="201" class="caption middle">form and plan, FlightStore for the basket</text>
+    <path d="M610 218 V268" class="line"/>
+
+    <rect x="850" y="150" width="290" height="68" rx="10" class="card"/>
+    <text x="995" y="179" class="name middle">Route travel-planner</text>
+    <text x="995" y="201" class="caption middle">canActivate registers the chat</text>
+    <path d="M995 218 V268" class="line"/>
+    <text x="1005" y="248" class="edge mono">init()</text>
+  </g>
+
+  <g id="store">
+    <rect x="470" y="270" width="670" height="176" rx="10" class="card" style="stroke:#1d4ed8"/>
+    <path d="M470 312 V280 A10 10 0 0 1 480 270 H1130 A10 10 0 0 1 1140 280 V312 Z" fill="#1d4ed8"/>
+    <text x="486" y="297" class="name on-color">TravelPlannerStore</text>
+    <text x="486" y="331" class="section">State</text>
+    <text x="486" y="350" class="member mono">request · hasPlan</text>
+    <text x="486" y="368" class="member mono">isRunning · messages</text>
+    <text x="486" y="393" class="section">Actions</text>
+    <text x="486" y="412" class="member mono">init() · submit() · stop()</text>
+
+    <rect x="866" y="330" width="258" height="98" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="995" y="366" class="name mono middle">plan</text>
+    <text x="995" y="390" class="caption middle">shown on the page,</text>
+    <text x="995" y="408" class="caption middle">kept as shared agent state</text>
+  </g>
+
+  <g id="generate">
+    <path d="M610 446 V496" class="line"/>
+    <text x="620" y="476" class="edge">sends the request</text>
+
+    <rect x="470" y="498" width="280" height="68" rx="10" class="card"/>
+    <text x="610" y="527" class="fn mono middle">injectTravelPlannerAgentStore()</text>
+    <text x="610" y="549" class="caption middle">travel-planner-agent-store.ts</text>
+
+    <path d="M610 566 V616" class="line wire"/>
+    <rect x="470" y="618" width="280" height="68" rx="10" fill="#1e3a8a"/>
+    <text x="610" y="647" class="name on-color middle">travelPlannerAgent</text>
+    <text x="610" y="669" class="caption on-color middle">generates the plan</text>
+  </g>
+
+  <g id="refine">
+    <path d="M995 428 V496" class="line"/>
+    <text x="1005" y="476" class="edge">reads and writes the state</text>
+
+    <rect x="850" y="498" width="290" height="68" rx="10" class="card"/>
+    <text x="995" y="527" class="fn mono middle">injectTravelRefinementAgentStore()</text>
+    <text x="995" y="549" class="caption middle">travel-refinement-agent-store.ts</text>
+
+    <path d="M995 566 V616" class="line wire"/>
+    <rect x="850" y="618" width="290" height="68" rx="10" fill="#115e59"/>
+    <text x="995" y="647" class="name on-color middle">travelRefinementAgent</text>
+    <text x="995" y="669" class="caption on-color middle">edits the plan in the chat</text>
+  </g>
+
+  <g id="chat">
+    <rect x="1230" y="324" width="144" height="68" rx="10" class="card"/>
+    <text x="1302" y="353" class="name middle">ChatRegistry</text>
+    <text x="1302" y="375" class="caption middle">assistant panel</text>
+    <path d="M1140 358 H1228" class="line"/>
+    <text x="1183" y="347" class="edge mono middle">setChat()</text>
+  </g>
+
+  <g id="legend">
+    <path d="M30 732 H74" class="line"/>
+    <text x="84" y="737" class="caption">uses</text>
+    <path d="M140 732 H184" class="line wire"/>
+    <text x="194" y="737" class="caption">AG-UI over HTTP</text>
+  </g>
+</svg>

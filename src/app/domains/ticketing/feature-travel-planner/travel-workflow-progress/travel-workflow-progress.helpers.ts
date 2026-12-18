@@ -24,7 +24,7 @@ export interface PipelineStep {
 export interface WorkflowToolCall {
   id: string;
   name: string;
-  args: unknown;
+  argsText: string | null;
   status: 'pending' | 'complete';
 }
 
@@ -44,12 +44,15 @@ export function selectVisibleToolCalls(
     .filter((message) => message.role === 'assistant')
     .flatMap((message) => message.toolCalls ?? [])
     .filter((toolCall) => !widgetToolNames.has(toolCall.function.name))
-    .map((toolCall) => ({
-      id: toolCall.id,
-      name: toolCall.function.name,
-      args: parseToolArguments(toolCall.function.arguments),
-      status: resolved.has(toolCall.id) ? 'complete' : 'pending',
-    }));
+    .map((toolCall) => {
+      const args = parseToolArguments(toolCall.function.arguments);
+      return {
+        id: toolCall.id,
+        name: toolCall.function.name,
+        argsText: formatToolArgs(args),
+        status: resolved.has(toolCall.id) ? 'complete' : 'pending',
+      };
+    });
 }
 
 export function selectBackgroundTask(
@@ -74,7 +77,7 @@ export function selectServiceCalls(
   return progress.serviceCalls.map((call, index) => ({
     id: `${call.step}-${call.tool}-${index}`,
     name: `${call.tool} (${call.step})`,
-    args: call.args,
+    argsText: formatToolArgs(call.args),
     status: 'complete',
   }));
 }
@@ -90,7 +93,7 @@ function collectResolvedToolCallIds(
   );
 }
 
-export function formatToolArgsValue(args: unknown): string | null {
+function formatToolArgs(args: unknown): string | null {
   if (args === undefined || args === null) {
     return null;
   }

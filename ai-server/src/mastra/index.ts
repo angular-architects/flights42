@@ -22,6 +22,7 @@ import {
 import { getChartHandler } from './routes/charts-route.js';
 import { dashboardAgUiRouteHandler } from './routes/dashboard-ag-ui-route.js';
 import { getDashboardImageHandler } from './routes/images-route.js';
+import { answerScorer } from './scorers/answer-scorer.js';
 import { SpansOnlyExporter } from './spans-only-exporter.js';
 import { packageTourWorkflow } from './workflows/package-tour-workflow.js';
 
@@ -38,6 +39,7 @@ export const mastra = new Mastra({
     dashboardAgent,
   },
   workflows: { packageTourWorkflow },
+  scorers: { answerScorer },
   storage: new LibSQLStore({
     id: 'flights42-storage',
     url: 'file:./flights42.db',
