@@ -53,20 +53,6 @@
   "packageManager": "npm@11.6.2",
   "overrides": {
     "rxjs": "$rxjs",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "@softarc/detective": {
-      "express": "^4.21.2",
-      "path-to-regexp": "^0.1.12",
-      "cookie": "^0.7.2",
-      "qs": "^6.15.2"
-    },
-    "@angular-architects/ngrx-toolkit": {
-      "@angular/core": "$@angular/core",
-      "@angular/common": "$@angular/common",
-      "@angular/platform-browser": "$@angular/platform-browser",
-      "@ngrx/signals": "$@ngrx/signals",
-      "@ngrx/store": "^22.0.0"
-    },
     "@a2ui/angular": {
       "@angular/core": "$@angular/core",
       "@angular/common": "$@angular/common",
@@ -85,7 +71,7 @@
     "@ag-ui/mcp-apps-middleware": "0.1.2",
     "@ai-sdk/openai": "^4.0.66",
     "@angular-architects/native-federation": "^22.1.2",
-    "@angular-architects/ngrx-toolkit": "^21.0.1",
+    "@angular-architects/ngrx-toolkit": "^22.0.0",
     "@angular/animations": "^22.1.4",
     "@angular/cdk": "^22.1.4",
     "@angular/common": "^22.1.4",
@@ -130,7 +116,6 @@
     "@copilotkit/aimock": "^1.39.0",
     "@copilotkit/core": "2.0.0-rc.78",
     "@mastra/evals": "^1.10.15",
-    "@softarc/detective": "^2.0.2",
     "@softarc/eslint-plugin-sheriff": "^0.19.6",
     "@softarc/sheriff-core": "^0.19.6",
     "@types/cors": "^2.8.19",
