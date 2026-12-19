@@ -15,7 +15,11 @@ import {
   exportA2UICatalog,
   GENERATIVE_UI_CONFIG,
 } from '@copilotkit/angular/generative-ui';
-import { createA2uiAdapter, toA2uiCatalog } from '@standard_ui/a2ui';
+import {
+  basicCatalog,
+  createA2uiAdapter,
+  toA2uiCatalog,
+} from '@standard_ui/a2ui';
 import { StandardUIMiddleware } from '@standard_ui/ag-ui/middleware';
 
 import {
@@ -58,7 +62,13 @@ export function initAgentStore(config: InitAgentStoreConfig): void {
     attachSentFilter(httpAgent);
   }
   if (generativeUI) {
-    const catalog = toA2uiCatalog(exportA2UICatalog(generativeUI.ui));
+    const exported = toA2uiCatalog(exportA2UICatalog(generativeUI.ui));
+    // The adapter wrongly rejects strings for CopilotKit's formatDate
+    // (string | number), so use A2UI's own function definitions.
+    const catalog = {
+      ...exported,
+      functions: { ...exported.functions, ...basicCatalog.functions },
+    };
     const adapter = createA2uiAdapter({ catalogs: [catalog] });
     httpAgent.use(
       hideA2uiActivities,
