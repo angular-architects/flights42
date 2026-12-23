@@ -12,6 +12,7 @@ import { provideMCPApps } from '@copilotkit/angular/mcp-apps';
 import { provideMarkdown } from 'ngx-markdown';
 
 import { routes } from './app.routes';
+import { BackendInfoService } from './domains/shared/util-common/backend-info-service';
 import { ConfigService } from './domains/shared/util-common/config-service';
 import { ticketingUI } from './domains/ticketing/ai/custom-catalog/catalog';
 import { registerCheckInFunction } from './domains/ticketing/ai/custom-catalog/check-in-function';
@@ -20,7 +21,12 @@ import { mcpAppsConfig } from './mcp-apps.config';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideAppInitializer(() => inject(ConfigService).load()),
+    provideAppInitializer(async () => {
+      const configService = inject(ConfigService);
+      const backendInfoService = inject(BackendInfoService);
+      await configService.load();
+      void backendInfoService.load();
+    }),
     provideRouter(routes, withComponentInputBinding()),
 
     provideCopilotKit({

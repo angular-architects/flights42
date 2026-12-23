@@ -22,6 +22,7 @@ import {
 import { getChartHandler } from './routes/charts-route.js';
 import { dashboardAgUiRouteHandler } from './routes/dashboard-ag-ui-route.js';
 import { getDashboardImageHandler } from './routes/images-route.js';
+import { getInfoHandler } from './routes/info-route.js';
 import { answerScorer } from './scorers/answer-scorer.js';
 import { SpansOnlyExporter } from './spans-only-exporter.js';
 import { packageTourWorkflow } from './workflows/package-tour-workflow.js';
@@ -72,6 +73,10 @@ export const mastra = new Mastra({
       allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
     },
     apiRoutes: [
+      registerApiRoute('/info', {
+        method: 'GET',
+        handler: getInfoHandler,
+      }),
       registerApiRoute('/ag-ui/dashboardAgent', {
         method: 'POST',
         handler: dashboardAgUiRouteHandler,

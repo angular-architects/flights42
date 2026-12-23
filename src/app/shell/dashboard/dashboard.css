@@ -61,6 +61,15 @@
   cursor: pointer;
 }
 
+.prevent-caching.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.prevent-caching.disabled input[type='checkbox'] {
+  pointer-events: none;
+}
+
 .dashboard-error {
   color: #b00020;
   margin: 1rem 0;

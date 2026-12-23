@@ -8,6 +8,11 @@ import {
 import { FormsModule } from '@angular/forms';
 import { CopilotActivity, CopilotKit, type Message } from '@copilotkit/angular';
 
+import { SimpleTooltip } from '../../domains/shared/ui-common/simple-tooltip';
+import {
+  type BackendInfo,
+  BackendInfoService,
+} from '../../domains/shared/util-common/backend-info-service';
 import {
   reset as resetChat,
   sendMessage,
@@ -28,17 +33,21 @@ interface DashboardToolCall {
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CopilotActivity],
+  imports: [FormsModule, CopilotActivity, SimpleTooltip],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
   private readonly copilotKit = inject(CopilotKit);
+  private readonly backendInfo = inject(BackendInfoService).info;
 
   protected readonly chat = injectDashboardAgentStore();
   protected readonly agentId = computed(() => this.chat().agent.agentId ?? '');
   protected readonly message = signal('');
   protected readonly preventCaching = inject(DashboardPrefs).preventCaching;
+  protected readonly cachingHint = computed(() =>
+    toCachingHint(this.backendInfo()),
+  );
 
   protected readonly activities = computed<ActivityMessage[]>(() =>
     this.chat()
@@ -88,6 +97,13 @@ export class Dashboard {
   protected toggleToolDetails(): void {
     this.showToolDetails.update((value) => !value);
   }
+}
+
+function toCachingHint(info: BackendInfo | undefined): string {
+  if (!info || info.dashboardCaching) {
+    return '';
+  }
+  return `The ${info.name} backend does not implement caching`;
 }
 
 function collectToolCalls(messages: readonly Message[]): DashboardToolCall[] {

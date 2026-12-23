@@ -35,10 +35,10 @@ export class SimpleTooltip {
 
   setHidden(hidden: boolean): void {
     if (this.tooltipElement) {
-      if (!hidden) {
+      this.tooltipElement.hidden = hidden || !this.tooltipText();
+      if (!this.tooltipElement.hidden) {
         this.updatePosition(this.tooltipElement);
       }
-      this.tooltipElement.hidden = hidden;
     }
   }
 
@@ -55,7 +55,9 @@ export class SimpleTooltip {
 
   private updatePosition(tooltipElement: HTMLElement) {
     const rect = this.host.nativeElement.getBoundingClientRect();
-    tooltipElement.style.left = `${rect.left + rect.width / 2}px`;
+    const center = rect.left + rect.width / 2;
+    const maxCenter = window.innerWidth - tooltipElement.offsetWidth / 2 - 8;
+    tooltipElement.style.left = `${Math.min(center, maxCenter)}px`;
     tooltipElement.style.top = `${rect.top - 8}px`;
     tooltipElement.style.transform = 'translate(-50%, -100%)';
   }

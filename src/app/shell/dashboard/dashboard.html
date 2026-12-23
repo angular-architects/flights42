@@ -27,11 +27,15 @@
     @if (hasOutput()) {
       <button type="button" (click)="reset()">Reset</button>
     }
-    <label class="prevent-caching">
+    <label
+      class="prevent-caching"
+      [class.disabled]="cachingHint()"
+      [appSimpleTooltip]="cachingHint()">
       <input
         type="checkbox"
         name="preventCaching"
         [checked]="preventCaching()"
+        [disabled]="!!cachingHint()"
         (change)="preventCaching.set($any($event.target).checked)" />
       Prevent caching
     </label>
